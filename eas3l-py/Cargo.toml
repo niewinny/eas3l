@@ -1,0 +1,67 @@
+[package]
+name = "eas3l-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native Python bridge for the standalone Eas3l geometry kernel"
+
+[lib]
+name = "eas3l_native"
+# A plain Rust library: `cargo test` builds it for the unit tests in lib.rs,
+# and a host's wheel crate links it in. No `cdylib` here: maturin asks cargo
+# for that crate type itself when it builds the standalone wheel, and listing
+# it would make every build that only depends on this crate link a module
+# nobody loads.
+crate-type = ["rlib"]
+
+[features]
+# These are the kernel's bindings and nothing else: no renderer, no device.
+# Chisel's wheel is built by its renderer's bindings, which link this crate in.
+default = ["test-runtime"]
+# For a host module that links this crate in beside its own classes. The host
+# owns the `PyInit_eas3l_native` entry and calls `register` itself; two entries
+# with one name cannot link, so this leaves ours out. Additive in effect: a
+# build that holds such a host never needs the standalone entry.
+embedded = []
+# Wheel builds activate `pyo3/extension-module` via maturin's
+# [tool.maturin].features in pyproject.toml — that suppresses
+# libpython linkage so the cdylib loads cleanly inside any Python.
+# The default-on `test-runtime` feature is the inverse: it links a
+# real libpython so `cargo test` can drive `Python::with_gil`. The
+# two features are mutually exclusive on a single build, which is
+# fine because maturin and cargo build different artifacts.
+test-runtime = ["pyo3/auto-initialize"]
+
+[dependencies]
+# The standalone wheel and a host's wheel hold the same full CPU Python surface.
+# Kernel defaults stay analytic-only for independent Rust applications.
+eas3l-kernel = { path = "../eas3l-kernel", default-features = false, features = ["meshing", "esdl", "sketch"] }
+# Every native wheel retains the fail-closed whole-workspace source handshake,
+# the standalone one included.
+eas3l-schema = { path = "../eas3l-schema", features = ["native-provenance"] }
+eas3l-sdf = { path = "../eas3l-sdf" }
+# Pure scene compiler (no wgpu) — the convert ESDL→CoreEvaluator bridge
+# (SDFEvaluator::from_esdl) decodes the same ESDL blob the render path uses and
+# adapts the resulting ChainIR into the f64 CPU evaluator. These components
+# pull no GPU deps.
+eas3l-compile = { path = "../eas3l-compile" }
+eas3l-model = { path = "../eas3l-model" }
+eas3l-esdl = { path = "../eas3l-esdl" }
+# The sketch overlay's rows. WGSL field code and its encoding only: no graphics API.
+eas3l-wgsl = { path = "../eas3l-wgsl", features = ["scene-lowering"] }
+pyo3 = { version = "0.29", features = ["generate-import-lib"] }
+numpy = "0.29"
+pythonize = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bytemuck = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+# build.rs reads the resolved interpreter's lib_dir to rpath test
+# binaries (macOS dyld can't find libpython otherwise). Keep the
+# version locked to the `pyo3` dependency above — they must agree on
+# the interpreter-config format.
+pyo3-build-config = "0.29"
+
+[lints]
+workspace = true

@@ -1,0 +1,488 @@
+{
+  "_doc": "Shared CSDL wire golden fixture. See README_scene_delta_fixture.md. Rust (golden_wire.rs) is the byte authority; Python (test_scene_delta_layout.py) must reproduce scene_delta_fixture.bin from this same JSON. Values are deliberately varied / non-symmetric so a transposed matrix or swapped field is caught.",
+  "full_resync": false,
+  "removed": [99, 7, 4242],
+  "chains": [
+    {
+      "base": 10,
+      "kind": "chain",
+      "content_hash": 12297829382473034410,
+      "object_names": [10, 11, 12],
+      "modifier_ranges": [[0, 2], [2, 0], [2, 0]],
+      "prims": [
+        {
+          "obj": 10,
+          "prim_type": 1,
+          "world_matrix": [
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 2.0, 0.0, 0.0,
+            0.0, 0.0, 3.0, 0.0,
+            1.5, -2.5, 4.25, 1.0
+          ],
+          "bbox_center": [0.11, -0.22, 0.33],
+          "rounding": 0.05,
+          "profile": 1.0,
+          "chamfer_smooth": 0.021,
+          "shape_param": 3.0,
+          "bevel": 0.12,
+          "bevel_profile": 2.0,
+          "bevel_chamfer_smooth": 0.013,
+          "half_extents": [1.0, 0.5, 0.25],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": false,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.4, 0.55, 0.66],
+          "material_blend": 0.7,
+          "material_mix": 0.91,
+          "curve_plane_matrix": null
+        },
+        {
+          "obj": 11,
+          "prim_type": 8,
+          "world_matrix": [
+            0.7071, 0.7071, 0.0, 0.0,
+            -0.7071, 0.7071, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            3.0, -1.0, 0.5, 1.0
+          ],
+          "bbox_center": [0.0, 0.0, 0.6],
+          "rounding": 0.0,
+          "profile": 0.0,
+          "chamfer_smooth": 0.0,
+          "shape_param": 0.0,
+          "bevel": 0.0,
+          "bevel_profile": 0.0,
+          "bevel_chamfer_smooth": 0.0,
+          "half_extents": [0.8, 0.45, 1.2],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": true,
+          "curve_vert_start": 7,
+          "curve_vert_count": 13,
+          "taper": 0.123,
+          "material_color": [0.9, 0.1, 0.2],
+          "material_blend": 0.3,
+          "material_mix": 0.0,
+          "curve_plane_matrix": [
+            0.0, 1.0, 0.0, 0.0,
+            -1.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            0.5, 0.25, 0.75, 1.0
+          ]
+        },
+        {
+          "obj": 12,
+          "prim_type": 4,
+          "world_matrix": [
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            -2.0, 2.0, -2.0, 1.0
+          ],
+          "bbox_center": [-0.1, 0.2, -0.3],
+          "rounding": 0.08,
+          "profile": 3.0,
+          "chamfer_smooth": 0.004,
+          "shape_param": 6.0,
+          "bevel": 0.03,
+          "bevel_profile": 1.0,
+          "bevel_chamfer_smooth": 0.002,
+          "half_extents": [0.3, 0.7, 0.9],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": false,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.2, 0.3, 0.8],
+          "material_blend": 0.15,
+          "material_mix": 0.5,
+          "curve_plane_matrix": null
+        }
+      ],
+      "modifiers": [
+        {
+          "modifier_type": 0,
+          "source_idx": 0,
+          "target_idx": 1,
+          "operation": 3,
+          "blend": 0.25,
+          "blend_profile": 1.0,
+          "blend_smooth": 0.07,
+          "emboss_radius": 0.0,
+          "emboss_inner_radius": 0.0,
+          "emboss_inner_profile": 0.0,
+          "emboss_inner_smooth": 0.0,
+          "material_blend": 1.0,
+          "slot_entry": null
+        },
+        {
+          "modifier_type": 0,
+          "source_idx": 0,
+          "target_idx": 2,
+          "operation": 4,
+          "blend": 0.18,
+          "blend_profile": 2.0,
+          "blend_smooth": 0.05,
+          "emboss_radius": 0.0,
+          "emboss_inner_radius": 0.0,
+          "emboss_inner_profile": 0.0,
+          "emboss_inner_smooth": 0.0,
+          "material_blend": 0.65,
+          "slot_entry": null
+        }
+      ],
+      "scopes": [
+        {
+          "kind": "array",
+          "origin": [0.0, 0.0, 0.0],
+          "axis_x": [1.25, 0.1, -0.2],
+          "axis_y": [0.0, 0.0, 0.0],
+          "axis_z": [0.0, 0.0, 0.0],
+          "flags": 4,
+          "flip_flags": 0,
+          "blend_radius": 0.0,
+          "array_smooth": 0.03
+        }
+      ],
+      "curve_splines": [
+        {
+          "kind": "faces",
+          "is_cyclic": true,
+          "segments": [
+            [[1.0, 0.0], [1.0, 0.5523], [0.5523, 1.0], [0.0, 1.0]],
+            [[0.0, 1.0], [-0.5523, 1.0], [-1.0, 0.5523], [-1.0, 0.0]]
+          ]
+        }
+      ]
+    },
+    {
+      "base": 20,
+      "kind": "standalone",
+      "content_hash": 1311768467294899695,
+      "object_names": [20],
+      "modifier_ranges": [[0, 0]],
+      "prims": [
+        {
+          "obj": 20,
+          "prim_type": 0,
+          "world_matrix": [
+            0.5, 0.0, 0.0, 0.0,
+            0.0, 0.5, 0.0, 0.0,
+            0.0, 0.0, 0.5, 0.0,
+            10.0, 20.0, 30.0, 1.0
+          ],
+          "bbox_center": [0.0, 0.0, 0.0],
+          "rounding": 0.0,
+          "profile": 0.0,
+          "chamfer_smooth": 0.0,
+          "shape_param": 0.0,
+          "bevel": 0.0,
+          "bevel_profile": 0.0,
+          "bevel_chamfer_smooth": 0.0,
+          "half_extents": [1.0, 1.0, 1.0],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": false,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.8, 0.8, 0.8],
+          "material_blend": 0.0,
+          "material_mix": 0.0,
+          "curve_plane_matrix": null
+        }
+      ],
+      "modifiers": [],
+      "scopes": [],
+      "curve_splines": []
+    },
+    {
+      "base": 30,
+      "kind": "chain",
+      "content_hash": 16045690984833335023,
+      "object_names": [30],
+      "modifier_ranges": [[0, 1]],
+      "prims": [
+        {
+          "obj": 30,
+          "prim_type": 2,
+          "world_matrix": [
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            -5.0, -6.0, -7.0, 1.0
+          ],
+          "bbox_center": [0.05, -0.05, 0.15],
+          "rounding": 0.02,
+          "profile": 4.0,
+          "chamfer_smooth": 0.01,
+          "shape_param": 0.0,
+          "bevel": 0.0,
+          "bevel_profile": 0.0,
+          "bevel_chamfer_smooth": 0.0,
+          "half_extents": [0.6, 0.6, 1.4],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": false,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.33, 0.66, 0.99],
+          "material_blend": 0.42,
+          "material_mix": 0.0,
+          "curve_plane_matrix": null
+        }
+      ],
+      "modifiers": [
+        {
+          "modifier_type": 1,
+          "source_idx": 0,
+          "target_idx": 0,
+          "operation": 0,
+          "blend": 0.0,
+          "blend_profile": 0.0,
+          "blend_smooth": 0.0,
+          "emboss_radius": 0.0,
+          "emboss_inner_radius": 0.0,
+          "emboss_inner_profile": 0.0,
+          "emboss_inner_smooth": 0.0,
+          "material_blend": 1.0,
+          "slot_entry": {
+            "origin": [-5.0, -6.0, -7.0, 0.0],
+            "axis_x": [1.0, 0.0, 0.0, 0.0],
+            "axis_y": [0.0, 1.0, 0.0, 0.0],
+            "axis_z": [0.0, 0.0, 1.0, 0.0],
+            "flags": 5,
+            "flip_flags": 2,
+            "blend_radius": 0.09,
+            "pad5": 0
+          }
+        }
+      ],
+      "scopes": [
+        {
+          "kind": "mirror",
+          "origin": [-5.0, -6.0, -7.0],
+          "axis_x": [1.0, 0.0, 0.0],
+          "axis_y": [0.0, 1.0, 0.0],
+          "axis_z": [0.0, 0.0, 1.0],
+          "flags": 5,
+          "flip_flags": 2,
+          "blend_radius": 0.09,
+          "array_smooth": 0.0
+        }
+      ],
+      "curve_splines": []
+    },
+    {
+      "base": 40,
+      "kind": "standalone",
+      "content_hash": 9999999999999999999,
+      "object_names": [40],
+      "modifier_ranges": [[0, 0]],
+      "prims": [
+        {
+          "obj": 40,
+          "prim_type": 9,
+          "world_matrix": [
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            2.0, 0.0, 0.0, 1.0
+          ],
+          "bbox_center": [0.0, 0.0, 0.0],
+          "rounding": 0.0,
+          "profile": 0.0,
+          "chamfer_smooth": 0.0,
+          "shape_param": 0.2,
+          "bevel": 0.0,
+          "bevel_profile": 0.0,
+          "bevel_chamfer_smooth": 0.0,
+          "half_extents": [0.7, 0.7, 1.2],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": false,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.8, 0.8, 0.8],
+          "material_blend": 0.0,
+          "material_mix": 0.0,
+          "curve_plane_matrix": null
+        }
+      ],
+      "modifiers": [],
+      "scopes": [],
+      "curve_splines": [
+        {
+          "kind": "tube",
+          "is_cyclic": false,
+          "segments_3d": [
+            [[0.0, 0.0, -1.0], [0.0, 0.18, -0.78], [0.0, 0.42, -0.55], [0.0, 0.5, -0.33]],
+            [[0.0, 0.5, -0.33], [0.0, 0.61, -0.11], [0.0, -0.39, 0.11], [0.0, -0.5, 0.33]],
+            [[0.0, -0.5, 0.33], [0.0, -0.61, 0.55], [0.0, -0.18, 0.78], [0.0, 0.0, 1.0]]
+          ],
+          "seg_radii": [[1.0, 0.8], [0.8, 0.6], [0.6, 1.0]]
+        }
+      ]
+    },
+    {
+      "base": 50,
+      "kind": "standalone",
+      "content_hash": 8888888888888888888,
+      "object_names": [50],
+      "modifier_ranges": [[0, 0]],
+      "prims": [
+        {
+          "obj": 50,
+          "prim_type": 10,
+          "world_matrix": [
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            -2.0, 0.0, 0.0, 1.0
+          ],
+          "bbox_center": [0.5, 0.0, 0.0],
+          "rounding": 0.05,
+          "profile": 0.0,
+          "chamfer_smooth": 0.0,
+          "shape_param": 6.2831853,
+          "bevel": 0.0,
+          "bevel_profile": 0.0,
+          "bevel_chamfer_smooth": 0.0,
+          "half_extents": [1.0, 1.0, 1.0],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": true,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.8, 0.8, 0.8],
+          "material_blend": 0.0,
+          "material_mix": 0.0,
+          "curve_plane_matrix": null
+        }
+      ],
+      "modifiers": [],
+      "scopes": [],
+      "curve_splines": [
+        {
+          "kind": "revolve",
+          "is_cyclic": true,
+          "resolution_u": 12,
+          "rounding": 0.05,
+          "segments": [
+            [[0.0, -1.0], [0.0, -1.0], [1.0, -1.0], [1.0, -1.0]],
+            [[1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [1.0, 1.0]],
+            [[1.0, 1.0], [1.0, 1.0], [0.0, 1.0], [0.0, 1.0]],
+            [[0.0, 1.0], [0.0, 1.0], [0.0, -1.0], [0.0, -1.0]]
+          ]
+        }
+      ]
+    },
+    {
+      "base": 60,
+      "kind": "standalone",
+      "content_hash": 6000000000000000000,
+      "object_names": [60],
+      "modifier_ranges": [[0, 0]],
+      "prims": [
+        {
+          "obj": 60,
+          "prim_type": 12,
+          "world_matrix": [
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            -4.0, 0.0, 0.0, 1.0
+          ],
+          "bbox_center": [0.0, 0.0, 0.0],
+          "rounding": 0.0,
+          "profile": 0.0,
+          "chamfer_smooth": 0.0,
+          "shape_param": 0.0,
+          "bevel": 0.0,
+          "bevel_profile": 0.0,
+          "bevel_chamfer_smooth": 0.0,
+          "half_extents": [0.6, 0.4, 0.4],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": true,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.8, 0.8, 0.8],
+          "material_blend": 0.0,
+          "material_mix": 0.0,
+          "curve_plane_matrix": null
+        }
+      ],
+      "modifiers": [],
+      "scopes": [],
+      "curve_splines": [
+        {
+          "kind": "ngon",
+          "is_cyclic": true,
+          "poly_verts": [[-0.6, -0.4], [0.6, -0.4], [0.6, 0.4], [0.0, 0.0], [-0.6, 0.4]],
+          "poly_radii": [0.12, 0.0, 0.18, 0.08, 0.12]
+        }
+      ]
+    },
+    {
+      "base": 70,
+      "kind": "standalone",
+      "content_hash": 7000000000000000000,
+      "object_names": [70],
+      "modifier_ranges": [[0, 0]],
+      "prims": [
+        {
+          "obj": 70,
+          "prim_type": 14,
+          "world_matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -6.0, 0.0, 0.0, 1.0],
+          "bbox_center": [0.05, -0.02, 0.1],
+          "rounding": 0.03,
+          "profile": 0.0,
+          "chamfer_smooth": 0.0,
+          "shape_param": 0.0,
+          "bevel": 0.0,
+          "bevel_profile": 0.0,
+          "bevel_chamfer_smooth": 0.0,
+          "half_extents": [1.1, 1.1, 0.1],
+          "min_scale_unused": 0.0,
+          "curve_cyclic": false,
+          "curve_vert_start": 0,
+          "curve_vert_count": 0,
+          "taper": 0.0,
+          "material_color": [0.8, 0.8, 0.8],
+          "material_blend": 0.0,
+          "material_mix": 0.0,
+          "curve_plane_matrix": null
+        }
+      ],
+      "modifiers": [],
+      "scopes": [],
+      "curve_splines": [
+        {
+          "kind": "text",
+          "is_cyclic": true,
+          "contours": [
+            {
+              "is_cyclic": true,
+              "segments": [
+                [[1.0, 1.0], [0.3333, 1.0], [-0.3333, 1.0], [-1.0, 1.0]],
+                [[-1.0, 1.0], [-1.0, 0.3333], [-1.0, -0.3333], [-1.0, -1.0]],
+                [[-1.0, -1.0], [-0.3333, -1.0], [0.3333, -1.0], [1.0, -1.0]],
+                [[1.0, -1.0], [1.0, -0.3333], [1.0, 0.3333], [1.0, 1.0]]
+              ]
+            },
+            {
+              "is_cyclic": true,
+              "segments": [
+                [[0.4, 0.4], [0.1333, 0.4], [-0.1333, 0.4], [-0.4, 0.4]],
+                [[-0.4, 0.4], [-0.4, 0.1333], [-0.4, -0.1333], [-0.4, -0.4]],
+                [[-0.4, -0.4], [-0.1333, -0.4], [0.1333, -0.4], [0.4, -0.4]],
+                [[0.4, -0.4], [0.4, -0.1333], [0.4, 0.1333], [0.4, 0.4]]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

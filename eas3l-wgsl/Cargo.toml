@@ -1,0 +1,31 @@
+[package]
+name = "eas3l-wgsl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Device-independent WGSL field mathematics and query ABI for Eas3l"
+
+[features]
+default = []
+scene-lowering = ["dep:eas3l-compile", "dep:eas3l-model", "dep:eas3l-sdf"]
+
+[dependencies]
+eas3l-schema = { path = "../eas3l-schema" }
+bytemuck = { version = "1", features = ["derive"] }
+eas3l-compile = { path = "../eas3l-compile", optional = true }
+eas3l-model = { path = "../eas3l-model", optional = true }
+eas3l-sdf = { path = "../eas3l-sdf", optional = true }
+
+[[test]]
+name = "scene_lowering"
+required-features = ["scene-lowering"]
+
+[[test]]
+name = "field_admission"
+required-features = ["scene-lowering"]
+
+[dev-dependencies]
+naga = { version = "30", features = ["wgsl-in"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,69 @@
+# The Eas3l kernel's Cargo workspace. Everything in this repository is Eas3l's
+# and nothing in it depends on a crate outside it.
+[workspace]
+members = [
+    "eas3l-schema",
+    "eas3l-model",
+    "eas3l-compile",
+    "eas3l-esdl",
+    "eas3l-constraints",
+    "eas3l-sketch",
+    "eas3l-sdf",
+    "eas3l-meshing",
+    "eas3l-wgsl",
+    "eas3l-kernel",
+    "eas3l-py",
+]
+resolver = "2"
+
+# Single source of truth for the kernel's version.  Every member crate
+# inherits this via ``version.workspace = true``.  The schema crate
+# re-exports the string through ``SCHEMA_VERSION = env!("CARGO_PKG_VERSION")``,
+# so the kernel-only wheel and ``eas3l`` carry the same string
+# (``bump_version.sh`` in this folder sweeps them).
+#
+# major.minor.patch: major for a change that breaks the Rust or Python API or a
+# saved or wire format, minor for something added, patch for a fix. It is the
+# kernel's own number: a host that links these crates in (Chisel) has its own.
+[workspace.package]
+version = "6.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+rayon = "1.10"
+nalgebra = { version = "0.35", default-features = false, features = ["std"] }
+
+# Workspace-wide clippy noise filter — applies to every member crate
+# via ``[lints] workspace = true`` (set in each crate's Cargo.toml).
+#
+# `.pre-commit-config.yaml` enforces it with
+# ``cargo clippy --workspace --all-targets -- -D warnings``.
+#
+# Because these are workspace-level, an ITEM-level
+# ``#[allow(clippy::…)]`` for any lint listed here is a no-op. If a lint
+# needs silencing at ONE site, take it off this list and allow it locally,
+# so the attribute means something.
+#
+# Real warnings (logic errors, suspicious patterns) are NOT silenced
+# here — they live elsewhere and fail the build.
+[workspace.lints.clippy]
+# SDF primitive eval functions (sphere, cone, torus, trapezoid…) take
+# many real parameters: half-extents, profile, rounding, bevel, smooth
+# variants — combining them into a struct would just push the same
+# arguments through an extra layer for no clarity win.
+too_many_arguments = "allow"
+# Tuple-heavy fixtures built inline in tests. Naming them would mean
+# exporting test-only types.
+type_complexity = "allow"
+# Index-into-array patterns in primitives.rs matrix math — auto-fix
+# to ``.iter_mut().enumerate()`` would obscure the math.
+needless_range_loop = "allow"
+
+# The kernel-only wheel's profile. A host that links these crates into its own
+# wheel builds them under its own workspace's profile.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true

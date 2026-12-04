@@ -1,0 +1,43 @@
+[package]
+name = "eas3l-schema"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Single source of truth for cross-language SDF enums and UBO capacities."
+
+[features]
+# GPU microbench instrumentation. When enabled,
+# `wgsl_preamble()` emits `const ENABLE_MICROBENCH: bool = true;` and
+# the `MICROBENCH` Rust constant is `true`. Activated by renderer's
+# matching `microbench` feature; production wheels build with the
+# feature off so the entire counter SSBO + atomicAdd machinery drops
+# out of compiled shaders.
+default = []
+microbench = []
+# Native wheels opt in to whole-workspace provenance. Portable schema/CPU
+# consumers hash only this crate and need no Chisel or sibling service sources.
+native-provenance = []
+
+[dependencies]
+# The canonical wire-format tape element (InstructionEntry) lives here so
+# scene and renderer single-source it instead of each keeping a
+# byte-duplicated copy. bytemuck supplies the Pod/Zeroable derives for the
+# zero-copy SSBO cast. Schema stays a leaf crate (this is its only dep).
+bytemuck = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+# Pins `grid_f16`'s hand-rolled binary16 conversion bit-for-bit; NOT a
+# live dependency — schema stays a leaf crate.
+half = "2.7"
+
+[lints]
+workspace = true
+
+# Tiny binary that prints SCHEMA_BUILD_HASH to stdout — driven by
+# scripts/build_wheels.sh to regenerate engine/_build_hash.py after
+# each cargo build, so the addon's expected hash stays in lockstep
+# with the compiled wheel.
+[[bin]]
+name = "print-hash"
+path = "bin/print_hash.rs"

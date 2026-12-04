@@ -1,0 +1,48 @@
+{
+  "format": "EASEL2D_EXTRUSION_ORACLE_V1",
+  "capture": {
+    "oracle_base_commit": "efdbe30cd24bbefe8bf14f3c9312615bb9549e6b",
+    "oracle_files_sha256": {
+      "extrusion.py": "6b344a0365d916b8d120f6e58519d7aa6cc2327f7351463523b40472f413ce91",
+      "compiler.py": "a799ebba2aff0fb800b40a77fad05db98782d76ffccffa3751c02d7624d5f5c6",
+      "commands.py": "53b494371db54ed5b2ec6db25c451edb162006fa01c2c10329f6e487fe18ac48",
+      "interaction.py": "ac1ac2c6b2feaf652d0df484c157b0afa56e3362559733735727a3cc016d4082",
+      "geometry.py": "4735e6deffc43f55b9e9c80816c6462ed6d839d9f0ac8cfeb4acd5101b54a8df",
+      "FROZEN.json": "6c6ac923075d71aedcd142d7ed8721b8150e2fd09dcbb916939d1764ec16b34e"
+    },
+    "python": "3.13.11",
+    "script": "freeze_easel2d_oracle.py (scratch; the text is in the b7-parity report)",
+    "made_by": "the frozen pure-Python oracle tests/oracles/easel2d/extrusion.py: create_sketch('migration-parity'), RECTANGLE (-6,-4)-(6,4) id plate UNION, CIRCLE center (2,0) through (5,0) id circle DIFFERENCE, then the plane RigidPlaneFrame(origin (10,20,30), x axis (0,1,0), y axis (0,0,1)); ExtrudedProfile(profile, depth 6, offset 0, cap_rounding) evaluated at world points (10+z, 20+x, 30+y) for z in (-1,0,1,3,6,7) outer, (x,y) in ((0,0),(2,0),(7,5),(-3,1)) inner",
+    "replaces": "tests/test_easel_rust2d.py::RustSketchBoundaryTests::test_native_extrusion_matches_frozen_oracle_on_a_rotated_plane",
+    "tolerance": {
+      "atol": 1e-08,
+      "rtol": 1e-10
+    }
+  },
+  "plane": {
+    "origin": [10, 20, 30],
+    "x_axis": [0, 1, 0],
+    "y_axis": [0, 0, 1]
+  },
+  "depth": 6,
+  "offset": 0,
+  "profile": {
+    "output_id": "circle:join",
+    "guarantee": "EXACT_DISTANCE",
+    "is_empty": false,
+    "source_ids": ["plate:edge0", "plate:edge1", "plate:edge2", "plate:edge3", "circle:circle"]
+  },
+  "points": [[9, 20, 30], [9, 22, 30], [9, 27, 35], [9, 17, 31], [10, 20, 30], [10, 22, 30], [10, 27, 35], [10, 17, 31], [11, 20, 30], [11, 22, 30], [11, 27, 35], [11, 17, 31], [13, 20, 30], [13, 22, 30], [13, 27, 35], [13, 17, 31], [16, 20, 30], [16, 22, 30], [16, 27, 35], [16, 17, 31], [17, 20, 30], [17, 22, 30], [17, 27, 35], [17, 17, 31]],
+  "cases": {
+    "0.0": {
+      "cap_rounding": 0.0,
+      "guarantee": "EXACT_DISTANCE",
+      "values": [1.4142135623730951, 3.1622776601683795, 1.7320508075688774, 1.0, 1.0, 3.0, 1.4142135623730951, 0.0, 1.0, 3.0, 1.4142135623730951, -1.0, 1.0, 3.0, 1.4142135623730951, -2.0990195135927845, 1.0, 3.0, 1.4142135623730951, 0.0, 1.4142135623730951, 3.1622776601683795, 1.7320508075688774, 1.0]
+    },
+    "0.4": {
+      "cap_rounding": 0.4,
+      "guarantee": "DISTANCE_BOUND",
+      "values": [1.5798989873223328, 3.276955262170047, 1.891586971925455, 0.9999999999999999, 1.0560219778561035, 3.0234485537247378, 1.4577865458384816, 0.0, 0.9999999999999999, 3.0, 1.4142135623730954, -1.0, 0.9999999999999999, 3.0, 1.4142135623730954, -2.0990195135927845, 1.0560219778561035, 3.0234485537247378, 1.4577865458384816, 0.0, 1.5798989873223328, 3.276955262170047, 1.891586971925455, 0.9999999999999999]
+    }
+  }
+}

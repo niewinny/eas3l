@@ -1,0 +1,35 @@
+[package]
+name = "eas3l-compile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Eas3l geometry compiler, bounds, compiled edits and CPU preparation"
+
+[dependencies]
+eas3l-model = { path = "../eas3l-model" }
+eas3l-schema = { path = "../eas3l-schema" }
+# Pure f64 SDF primitives (no wgpu, no cycle) — the Mix-Shader overlay bake
+# (src/mix.rs::eval_mix_field_distance) dispatches the field primitive
+# through core's eval_primitive so convert's overlay colours single-source
+# the same SDF math as the rest of the pipeline.
+eas3l-sdf = { path = "../eas3l-sdf" }
+nalgebra = { workspace = true }
+rayon = { workspace = true }
+bytemuck = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+eas3l-esdl = { path = "../eas3l-esdl", features = ["cpu"] }
+eas3l-wgsl = { path = "../eas3l-wgsl" }
+# Fixture-based parity ONLY (the v3 Python is the oracle; the JSON goldens in
+# tests/fixtures/*.json are FROZEN from it @ 2507ffd — the generator,
+# gen_scene_fixtures.py, is deleted; regenerate only from git history).
+# serde_json deserializes those goldens in the Rust tests. NOTE: renderer
+# is intentionally NOT a (dev-)dep — see compile.rs header. Keeping
+# renderer out of the (dev-)dep graph avoids pulling wgpu into the test
+# build.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,320 @@
+[
+  {
+    "prim_index": 0,
+    "units_to_model": 0.001,
+    "lift": {
+      "kind": "EXTRUSION",
+      "depth": 0.75,
+      "offset": -0.25,
+      "cap_rounding": 0.0625
+    },
+    "program": {
+      "format": "easel.profile_program",
+      "version": 1,
+      "units": "mm",
+      "instructions": [
+        {
+          "id": "circle:α",
+          "source_ids": [
+            "circle-source",
+            "共用点"
+          ],
+          "op": {
+            "kind": "CIRCLE",
+            "center": [
+              1.0000000000000002,
+              -0.0
+            ],
+            "radius": 0.75
+          }
+        },
+        {
+          "id": "box",
+          "source_ids": [
+            "box-source"
+          ],
+          "op": {
+            "kind": "BOX",
+            "center": [
+              -0.0,
+              0.25
+            ],
+            "half_extents": [
+              2.0,
+              1.5
+            ]
+          }
+        },
+        {
+          "id": "clip",
+          "source_ids": [],
+          "op": {
+            "kind": "HALF_PLANE",
+            "origin": [
+              -0.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "id": "boundary",
+          "source_ids": [
+            "edge-a",
+            "hole-a",
+            "hole-b"
+          ],
+          "op": {
+            "kind": "BOUNDARY",
+            "operation_id": "region:editable",
+            "loops": [
+              {
+                "spans": [
+                  {
+                    "source_id": "edge-a",
+                    "role": "original/edge",
+                    "geometry": {
+                      "kind": "LINE",
+                      "start": [
+                        -2.0,
+                        -2.0
+                      ],
+                      "end": [
+                        2.0,
+                        -2.0
+                      ]
+                    },
+                    "parameter_start": 0.125,
+                    "parameter_end": 0.375
+                  },
+                  {
+                    "source_id": null,
+                    "role": "implicit-origin-role",
+                    "geometry": {
+                      "kind": "LINE",
+                      "start": [
+                        2.0,
+                        -2.0
+                      ],
+                      "end": [
+                        2.0,
+                        2.0
+                      ]
+                    },
+                    "parameter_start": -0.0,
+                    "parameter_end": 1.0
+                  },
+                  {
+                    "source_id": "edge-c",
+                    "role": "edge",
+                    "geometry": {
+                      "kind": "LINE",
+                      "start": [
+                        2.0,
+                        2.0
+                      ],
+                      "end": [
+                        -2.0,
+                        2.0
+                      ]
+                    },
+                    "parameter_start": 0.0,
+                    "parameter_end": 1.0
+                  },
+                  {
+                    "source_id": "edge-d",
+                    "role": "edge",
+                    "geometry": {
+                      "kind": "LINE",
+                      "start": [
+                        -2.0,
+                        2.0
+                      ],
+                      "end": [
+                        -2.0,
+                        -2.0
+                      ]
+                    },
+                    "parameter_start": 0.0,
+                    "parameter_end": 1.0
+                  }
+                ]
+              },
+              {
+                "spans": [
+                  {
+                    "source_id": "hole-a",
+                    "role": "hole/arc",
+                    "geometry": {
+                      "kind": "ARC",
+                      "start": [
+                        0.5,
+                        0.0
+                      ],
+                      "end": [
+                        -0.5,
+                        0.0
+                      ],
+                      "center": [
+                        0.0,
+                        -0.0
+                      ],
+                      "clockwise": true
+                    },
+                    "parameter_start": 0.0,
+                    "parameter_end": 0.5
+                  },
+                  {
+                    "source_id": "hole-b",
+                    "role": "hole/arc",
+                    "geometry": {
+                      "kind": "ARC",
+                      "start": [
+                        -0.5,
+                        0.0
+                      ],
+                      "end": [
+                        0.5,
+                        0.0
+                      ],
+                      "center": [
+                        0.0,
+                        -0.0
+                      ],
+                      "clockwise": true
+                    },
+                    "parameter_start": 0.5,
+                    "parameter_end": 1.0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "union",
+          "source_ids": [
+            "ordered:b",
+            "ordered:a"
+          ],
+          "op": {
+            "kind": "COMBINE",
+            "boolean": "UNION",
+            "a": 0,
+            "b": 1,
+            "width": 0.0
+          }
+        },
+        {
+          "id": "difference",
+          "source_ids": [
+            "ordered:b",
+            "ordered:a"
+          ],
+          "op": {
+            "kind": "COMBINE",
+            "boolean": "DIFFERENCE",
+            "a": 4,
+            "b": 3,
+            "width": -0.0
+          }
+        },
+        {
+          "id": "intersection",
+          "source_ids": [
+            "ordered:b",
+            "ordered:a"
+          ],
+          "op": {
+            "kind": "COMBINE",
+            "boolean": "INTERSECTION",
+            "a": 5,
+            "b": 2,
+            "width": 0.0
+          }
+        },
+        {
+          "id": "smooth-union",
+          "source_ids": [
+            "ordered:b",
+            "ordered:a"
+          ],
+          "op": {
+            "kind": "COMBINE",
+            "boolean": "SMOOTH_UNION",
+            "a": 6,
+            "b": 0,
+            "width": 0.375
+          }
+        },
+        {
+          "id": "smooth-difference",
+          "source_ids": [
+            "ordered:b",
+            "ordered:a"
+          ],
+          "op": {
+            "kind": "COMBINE",
+            "boolean": "SMOOTH_DIFFERENCE",
+            "a": 7,
+            "b": 1,
+            "width": 0.125
+          }
+        },
+        {
+          "id": "final:clipped",
+          "source_ids": [
+            "ordered:b",
+            "ordered:a"
+          ],
+          "op": {
+            "kind": "COMBINE",
+            "boolean": "SMOOTH_INTERSECTION",
+            "a": 8,
+            "b": 2,
+            "width": 9.094947017729282e-13
+          }
+        }
+      ],
+      "output_slot": 9,
+      "output_id": "final:clipped",
+      "origin": {
+        "document_id": "drawing/日本語",
+        "revision": 18446744073709551615,
+        "authoring_output_id": "selected-authoring-output"
+      }
+    }
+  },
+  {
+    "prim_index": 0,
+    "units_to_model": 1.0,
+    "lift": {
+      "kind": "EXTRUSION",
+      "depth": 2.0,
+      "offset": -0.0,
+      "cap_rounding": 0.0
+    },
+    "program": {
+      "format": "easel.profile_program",
+      "version": 1,
+      "units": "m",
+      "instructions": [
+        {
+          "id": "selected-empty",
+          "source_ids": [],
+          "op": {
+            "kind": "BOUNDARY",
+            "operation_id": "empty-source",
+            "loops": []
+          }
+        }
+      ],
+      "output_slot": 0,
+      "output_id": "selected-empty",
+      "origin": null
+    }
+  }
+]

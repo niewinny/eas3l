@@ -1,0 +1,12 @@
+[package]
+name = "eas3l-constraints"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Generic dense numerical constraint solving: rank, restoration, target optimisation and group diagnostics"
+
+[dependencies]
+nalgebra = { workspace = true }
+
+[lints]
+workspace = true

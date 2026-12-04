@@ -1,0 +1,11 @@
+[package]
+name = "eas3l-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Portable Eas3l geometry model and numeric values"
+[dependencies]
+eas3l-schema = { path = "../eas3l-schema" }
+serde = { version = "1", features = ["derive"] }
+[lints]
+workspace = true

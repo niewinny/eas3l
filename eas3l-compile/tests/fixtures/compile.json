@@ -1,0 +1,157 @@
+{
+ "cases": [
+  {
+   "expected_mirror_count": 0,
+   "modifiers": [],
+   "name": "standalone_1op",
+   "num_prims": 1
+  },
+  {
+   "expected_mirror_count": 0,
+   "modifiers": [
+    {
+     "blend": 0.0,
+     "blend_profile": 0.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 0.0,
+     "emboss_inner_radius": 0.0,
+     "emboss_inner_smooth": 0.0,
+     "emboss_radius": 0.0,
+     "material_blend": 0.0,
+     "modifier_type": 0,
+     "operation": 1,
+     "source_idx": 0,
+     "target_idx": 1
+    }
+   ],
+   "name": "hard_subtract_leaf",
+   "num_prims": 2
+  },
+  {
+   "expected_mirror_count": 0,
+   "modifiers": [
+    {
+     "blend": 0.3,
+     "blend_profile": 0.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 0.0,
+     "emboss_inner_radius": 0.0,
+     "emboss_inner_smooth": 0.0,
+     "emboss_radius": 0.0,
+     "material_blend": 0.0,
+     "modifier_type": 0,
+     "operation": 3,
+     "source_idx": 0,
+     "target_idx": 1
+    }
+   ],
+   "name": "smooth_union",
+   "num_prims": 2
+  },
+  {
+   "expected_mirror_count": 0,
+   "modifiers": [
+    {
+     "blend": 0.2,
+     "blend_profile": 0.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 0.0,
+     "emboss_inner_radius": 0.0,
+     "emboss_inner_smooth": 0.0,
+     "emboss_radius": 0.0,
+     "material_blend": 0.0,
+     "modifier_type": 0,
+     "operation": 3,
+     "source_idx": 1,
+     "target_idx": 2
+    },
+    {
+     "blend": 0.0,
+     "blend_profile": 0.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 0.0,
+     "emboss_inner_radius": 0.0,
+     "emboss_inner_smooth": 0.0,
+     "emboss_radius": 0.0,
+     "material_blend": 0.0,
+     "modifier_type": 0,
+     "operation": 0,
+     "source_idx": 0,
+     "target_idx": 1
+    }
+   ],
+   "name": "diamond_topo",
+   "num_prims": 3
+  },
+  {
+   "expected_mirror_count": 0,
+   "modifiers": [
+    {
+     "blend": 0.0,
+     "blend_profile": 0.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 0.0,
+     "emboss_inner_radius": 0.0,
+     "emboss_inner_smooth": 0.0,
+     "emboss_radius": 0.0,
+     "material_blend": 0.0,
+     "modifier_type": 0,
+     "operation": 0,
+     "source_idx": 0,
+     "target_idx": 1
+    },
+    {
+     "blend": 0.0,
+     "blend_profile": 0.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 0.0,
+     "emboss_inner_radius": 0.0,
+     "emboss_inner_smooth": 0.0,
+     "emboss_radius": 0.0,
+     "material_blend": 0.0,
+     "modifier_type": 0,
+     "operation": 1,
+     "source_idx": 0,
+     "target_idx": 3
+    },
+    {
+     "blend": 0.0,
+     "blend_profile": 0.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 0.0,
+     "emboss_inner_radius": 0.0,
+     "emboss_inner_smooth": 0.0,
+     "emboss_radius": 0.0,
+     "material_blend": 0.0,
+     "modifier_type": 0,
+     "operation": 1,
+     "source_idx": 1,
+     "target_idx": 2
+    }
+   ],
+   "name": "sibling_subtract_below_nested_union",
+   "num_prims": 4
+  },
+  {
+   "expected_mirror_count": 0,
+   "modifiers": [
+    {
+     "blend": 0.4,
+     "blend_profile": 1.0,
+     "blend_smooth": 0.0,
+     "emboss_inner_profile": 2.0,
+     "emboss_inner_radius": 0.05,
+     "emboss_inner_smooth": 0.03,
+     "emboss_radius": 0.1,
+     "material_blend": 0.0,
+     "modifier_type": 4,
+     "operation": 0,
+     "source_idx": 0,
+     "target_idx": 1
+    }
+   ],
+   "name": "emboss",
+   "num_prims": 2
+  }
+ ]
+}

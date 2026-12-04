@@ -1,0 +1,654 @@
+{
+ "cases": [
+  {
+   "expected_max": [
+    2.5,
+    1.5,
+    1.5
+   ],
+   "expected_min": [
+    -1.5,
+    -1.5,
+    -1.5
+   ],
+   "modifiers": [
+    {
+     "blend": 0.3,
+     "blend_smooth": 0.2,
+     "modifier_type": 0,
+     "operation": 3
+    }
+   ],
+   "name": "smooth_pad_blend_plus_smooth",
+   "prims": [
+    {
+     "bbox_max": [
+      1,
+      1,
+      1
+     ],
+     "bbox_min": [
+      -1,
+      -1,
+      -1
+     ]
+    },
+    {
+     "bbox_max": [
+      2,
+      1,
+      1
+     ],
+     "bbox_min": [
+      0.5,
+      -1,
+      -1
+     ]
+    }
+   ],
+   "scopes": []
+  },
+  {
+   "expected_max": [
+    1.9500000000000002,
+    1.9500000000000002,
+    1.9500000000000002
+   ],
+   "expected_min": [
+    -1.9500000000000002,
+    -1.9500000000000002,
+    -1.9500000000000002
+   ],
+   "modifiers": [
+    {
+     "blend": 0.4,
+     "emboss_inner_radius": 0.05,
+     "emboss_radius": 0.1,
+     "modifier_type": 4,
+     "operation": 0
+    }
+   ],
+   "name": "emboss_pad",
+   "prims": [
+    {
+     "bbox_max": [
+      1,
+      1,
+      1
+     ],
+     "bbox_min": [
+      -1,
+      -1,
+      -1
+     ]
+    }
+   ],
+   "scopes": []
+  },
+  {
+   "expected_max": [
+    3.5468577642753027,
+    0.51,
+    3.5468577642753027
+   ],
+   "expected_min": [
+    -3.5468577642753027,
+    -0.51,
+    -3.5468577642753027
+   ],
+   "modifiers": [],
+   "name": "innermost_first_twist_over_array",
+   "prims": [
+    {
+     "bbox_max": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bbox_min": [
+      -0.5,
+      -0.5,
+      -0.5
+     ]
+    }
+   ],
+   "scopes": [
+    {
+     "array_smooth": 0.0,
+     "axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "axis_y": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "blend_radius": 1.0,
+     "deform_type": "TWIST",
+     "flags": 1,
+     "flip_flags": 0,
+     "kind": "DEFORM",
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "array_smooth": 0.0,
+     "axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "axis_y": [
+      0,
+      0,
+      0
+     ],
+     "axis_z": [
+      0,
+      0,
+      0
+     ],
+     "blend_radius": 0.0,
+     "flags": 4,
+     "flip_flags": 0,
+     "kind": "ARRAY",
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "expected_max": [
+    1.0,
+    0.5,
+    0.5
+   ],
+   "expected_min": [
+    -1.0,
+    -0.5,
+    -0.5
+   ],
+   "modifiers": [],
+   "name": "mirror_x_plane",
+   "prims": [
+    {
+     "bbox_max": [
+      1.0,
+      0.5,
+      0.5
+     ],
+     "bbox_min": [
+      0.2,
+      -0.5,
+      -0.5
+     ]
+    }
+   ],
+   "scopes": [
+    {
+     "array_smooth": 0.0,
+     "axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "axis_y": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "blend_radius": 0.0,
+     "flags": 1,
+     "flip_flags": 0,
+     "kind": "MIRROR",
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "expected_max": [
+    2.5194829,
+    2.5194829,
+    0.5
+   ],
+   "expected_min": [
+    -2.5194829,
+    -2.5194829,
+    -0.5
+   ],
+   "modifiers": [],
+   "name": "circle_array",
+   "prims": [
+    {
+     "bbox_max": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bbox_min": [
+      -0.3,
+      -0.3,
+      -0.3
+     ]
+    }
+   ],
+   "scopes": [
+    {
+     "array_smooth": 0.0,
+     "axis_x": [
+      0,
+      0,
+      1.0
+     ],
+     "axis_y": [
+      1.0,
+      0,
+      0
+     ],
+     "axis_z": [
+      0,
+      1.0,
+      0
+     ],
+     "blend_radius": 2.0,
+     "flags": 6,
+     "flip_flags": 1,
+     "kind": "CIRCLE",
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "expected_max": [
+    2.15,
+    1.65,
+    1.65
+   ],
+   "expected_min": [
+    -1.65,
+    -1.65,
+    -1.65
+   ],
+   "modifiers": [
+    {
+     "blend": 0.25,
+     "blend_smooth": 0.4,
+     "modifier_type": 0,
+     "operation": 4
+    }
+   ],
+   "name": "chamfer_smooth_subtract",
+   "prims": [
+    {
+     "bbox_max": [
+      1,
+      1,
+      1
+     ],
+     "bbox_min": [
+      -1,
+      -1,
+      -1
+     ]
+    },
+    {
+     "bbox_max": [
+      1.5,
+      0.5,
+      0.5
+     ],
+     "bbox_min": [
+      0.5,
+      -0.5,
+      -0.5
+     ]
+    }
+   ],
+   "scopes": []
+  },
+  {
+   "name": "revolve_z_offset",
+   "prims": [
+    {
+     "bbox_min": [
+      -0.5,
+      -0.5,
+      -0.5
+     ],
+     "bbox_max": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "modifiers": [],
+   "scopes": [
+    {
+     "kind": "DEFORM",
+     "deform_type": "REVOLVE",
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "axis_y": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "flags": 2,
+     "flip_flags": 0,
+     "blend_radius": 1.0,
+     "array_smooth": 0.0
+    }
+   ],
+   "expected_min": [
+    -1.5,
+    -1.5,
+    -0.5
+   ],
+   "expected_max": [
+    1.5,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "name": "elongate_z_one_sided",
+   "prims": [
+    {
+     "bbox_min": [
+      -0.5,
+      -0.5,
+      -0.5
+     ],
+     "bbox_max": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "modifiers": [],
+   "scopes": [
+    {
+     "kind": "DEFORM",
+     "deform_type": "EXTRUDE",
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "axis_y": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "flags": 2,
+     "flip_flags": 0,
+     "blend_radius": 1.5,
+     "array_smooth": 0.0
+    }
+   ],
+   "expected_min": [
+    -0.5,
+    -0.5,
+    -0.5
+   ],
+   "expected_max": [
+    0.5,
+    0.5,
+    2.0
+   ]
+  },
+  {
+   "name": "elongate_x_symmetric",
+   "prims": [
+    {
+     "bbox_min": [
+      -0.5,
+      -0.5,
+      -0.5
+     ],
+     "bbox_max": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "modifiers": [],
+   "scopes": [
+    {
+     "kind": "DEFORM",
+     "deform_type": "EXTRUDE",
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "axis_y": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "flags": 0,
+     "flip_flags": 1,
+     "blend_radius": 1.0,
+     "array_smooth": 0.0
+    }
+   ],
+   "expected_min": [
+    -1.5,
+    -0.5,
+    -0.5
+   ],
+   "expected_max": [
+    1.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "name": "carve_union_offset",
+   "prims": [
+    {
+     "bbox_min": [
+      -1,
+      -1,
+      -1
+     ],
+     "bbox_max": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "bbox_min": [
+      0.5,
+      -1,
+      -1
+     ],
+     "bbox_max": [
+      2,
+      1,
+      1
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "modifier_type": 0,
+     "operation": 3,
+     "blend": 0.2,
+     "emboss_radius": 0.5
+    }
+   ],
+   "scopes": [],
+   "expected_min": [
+    -1.7,
+    -1.7,
+    -1.7
+   ],
+   "expected_max": [
+    2.7,
+    1.7,
+    1.7
+   ]
+  },
+  {
+   "name": "carve_negative_offset",
+   "prims": [
+    {
+     "bbox_min": [
+      -1,
+      -1,
+      -1
+     ],
+     "bbox_max": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "bbox_min": [
+      0.5,
+      -1,
+      -1
+     ],
+     "bbox_max": [
+      2,
+      1,
+      1
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "modifier_type": 0,
+     "operation": 3,
+     "blend": 0.2,
+     "emboss_radius": -0.3
+    }
+   ],
+   "scopes": [],
+   "expected_min": [
+    -1.2,
+    -1.2,
+    -1.2
+   ],
+   "expected_max": [
+    2.2,
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "name": "carve_hard_subtract_offset",
+   "prims": [
+    {
+     "bbox_min": [
+      -1,
+      -1,
+      -1
+     ],
+     "bbox_max": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "bbox_min": [
+      0.5,
+      -1,
+      -1
+     ],
+     "bbox_max": [
+      2,
+      1,
+      1
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "modifier_type": 0,
+     "operation": 1,
+     "blend": 0.0,
+     "emboss_radius": 0.5
+    }
+   ],
+   "scopes": [],
+   "expected_min": [
+    -1.5,
+    -1.5,
+    -1.5
+   ],
+   "expected_max": [
+    2.5,
+    1.5,
+    1.5
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+[package]
+name = "eas3l-sketch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native Eas3l sketch source validation, solving, topology and profile compilation"
+
+[dependencies]
+eas3l-constraints = { path = "../eas3l-constraints" }
+eas3l-model = { path = "../eas3l-model" }
+eas3l-sdf = { path = "../eas3l-sdf" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+nalgebra = { workspace = true }
+
+[lints]
+workspace = true

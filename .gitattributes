@@ -1,0 +1,5 @@
+# Text files are stored and checked out with LF line endings on every machine,
+# whatever that machine's own git settings say. The wheel's source stamp is
+# taken over file bytes (eas3l-schema/build.rs), so a checkout with other line
+# endings would give a different stamp from the same commit.
+* text=auto eol=lf

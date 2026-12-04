@@ -1,0 +1,41 @@
+# Pre-commit hooks for this repository. Install once with ``pre-commit install``;
+# they run on every commit and re-stage any auto-fixes.
+# A local convenience: no test depends on it.
+
+repos:
+  # Python (the modeling API and the tests): ruff lint + format, on ruff's defaults.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.5
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  # Rust: fmt + clippy with the toolchain rust-toolchain.toml pins. No `bash -c`
+  # wrapper: on Windows pre-commit would resolve `bash` to the WSL launcher.
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --all
+        language: system
+        files: '\.rs$'
+        pass_filenames: false
+
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --workspace --all-targets --no-deps -- -D warnings
+        language: system
+        files: '\.rs$'
+        pass_filenames: false
+
+  # Generic hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-toml
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-case-conflict

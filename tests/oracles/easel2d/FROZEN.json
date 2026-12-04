@@ -1,0 +1,20 @@
+{
+  "base": "efdbe30cd24bbefe8bf14f3c9312615bb9549e6b",
+  "scope": "test-only frozen Python2D oracle; never a production fallback",
+  "files_sha256": {
+    "__init__.py": "c117c4011e2f920fb20f3b2b420a37d10a55a8514e466a665dd08f0ac8a94724",
+    "boundaries.py": "f0fbc65636e34a43dc690f940d00167a41bfc2002362a7ad38edcce556365d6d",
+    "commands.py": "53b494371db54ed5b2ec6db25c451edb162006fa01c2c10329f6e487fe18ac48",
+    "compiler.py": "a799ebba2aff0fb800b40a77fad05db98782d76ffccffa3751c02d7624d5f5c6",
+    "constraints.py": "8c309ded564bee768bd05b27566bc3001061c5b05ec07c101aee5a534627da89",
+    "document.py": "ad0b84bdcf43423f1429e38ebe01b46294fb165cda997da98626e3c8e86807c7",
+    "extrusion.py": "6b344a0365d916b8d120f6e58519d7aa6cc2327f7351463523b40472f413ce91",
+    "fields.py": "53f5601f52b212267e2ce550a3520e74ef72a77124c61efd34edc79fb3923a88",
+    "geometry.py": "4735e6deffc43f55b9e9c80816c6462ed6d839d9f0ac8cfeb4acd5101b54a8df",
+    "interaction.py": "ac1ac2c6b2feaf652d0df484c157b0afa56e3362559733735727a3cc016d4082",
+    "model.py": "3751cece33c409f3f10bffd202cee476079c519e098cca27256eddd7641c8a96",
+    "regions.py": "2e9eb69a751d69a72cb6693f8c37df7b6782e639a7282e7518a40c5b11721bc7",
+    "solver.py": "d016c91e86e8a2264815f8543606f181622601b62c674d6371a47e0b9cb05b63",
+    "topology.py": "bdf65464bfea4a08cb924682b9fe43d2d10b414df51bb5473ad3c27a32cf0663"
+  }
+}

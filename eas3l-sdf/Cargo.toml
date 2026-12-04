@@ -1,0 +1,24 @@
+[package]
+name = "eas3l-sdf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Eas3l CPU SDF evaluation, field math and mesh-field inputs"
+
+[dependencies]
+eas3l-schema = { path = "../eas3l-schema" }
+rayon = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
+nalgebra = { workspace = true }
+criterion = { version = "0.5", features = ["html_reports"] }
+eas3l-schema = { path = "../eas3l-schema" }
+
+[[bench]]
+name = "bench_eval"
+harness = false
+
+[lints]
+workspace = true

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["maturin>=1.12.1,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "eas3l"
+version = "6.1.0"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+description = "Eas3l signed distance field modeling, evaluation and meshing"
+dependencies = ["numpy>=2.1"]
+
+[project.urls]
+Homepage = "https://eas3l.com"
+
+[tool.maturin]
+module-name = "eas3l_native.eas3l_native"
+python-source = "../eas3lpy"
+python-packages = ["eas3l"]
+# The shared Python sources live outside this binding crate's wheel file walk.
+include = [
+    { path = "eas3l/**/*.py", format = "wheel" },
+    { path = "eas3l_native/__init__.py", format = "wheel" },
+]
+# no-default-features drops `test-runtime` (pyo3/auto-initialize) from
+# wheel builds — it links a host libpython, which an extension module
+# must never do (and its build.rs rpath must not leak into the shipped
+# artifact).
+no-default-features = true
+features = ["pyo3/extension-module"]
+strip = true
