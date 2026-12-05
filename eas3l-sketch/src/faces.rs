@@ -3,7 +3,7 @@ use crate::compiler::{region_bounds, CompiledProfile};
 use crate::document::{operation_order, source_geometry, SourceGeometry};
 use crate::Result;
 use eas3l_model::sketch::{Document, Model, Operation, OperationKind};
-use eas3l_sdf::field2::{length_tolerance, BoundaryLoop, BoundaryRegion, Span2, Vec2};
+use eas3l_sdf::field2::{cross, length_tolerance, sub, BoundaryLoop, BoundaryRegion, Span2, Vec2};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -226,6 +226,99 @@ pub fn profile_faces(profile: &CompiledProfile) -> Result<Vec<ProfileFace>> {
             bounds: profile.bounds,
         }]);
     };
+    let mut faces = vec![];
+    for (key, outer, holes) in region_faces(region)? {
+        let outline = BoundaryRegion {
+            loops: vec![region.loops[outer].clone()],
+            operation_id: region.operation_id.clone(),
+        };
+        faces.push(ProfileFace {
+            key,
+            outer: Some(outer),
+            source_ids: moving_sources(profile, region, outer, &holes)?,
+            holes,
+            bounds: region_bounds(&outline)?,
+        });
+    }
+    Ok(faces)
+}
+
+/// The centre of each face of a profile, by the face's key: the centroid of its area, with
+/// its holes taken out. A smooth output has no exact boundary, and so no centre.
+pub fn face_centers(profile: &CompiledProfile) -> Result<Vec<(String, Vec2)>> {
+    let Some(region) = &profile.region else {
+        return Ok(vec![]);
+    };
+    let mut centers = vec![];
+    for (key, outer, holes) in region_faces(region)? {
+        let origin = region.loops[outer].spans[0].start();
+        let mut area = 0.0;
+        let mut moment = [0.0; 2];
+        for index in std::iter::once(outer).chain(holes) {
+            let (a, m) = loop_moments(&region.loops[index], origin);
+            area += a;
+            moment = [moment[0] + m[0], moment[1] + m[1]];
+        }
+        let center = [origin[0] + moment[0] / area, origin[1] + moment[1] / area];
+        if area > 0.0 && center.iter().all(|v| v.is_finite()) {
+            centers.push((key, center));
+        }
+    }
+    Ok(centers)
+}
+
+/// A closed loop's signed area and its first moment of area about `origin`, the sums of the
+/// triangles and circular sectors that fan out from `origin` along it.
+fn loop_moments(boundary: &BoundaryLoop, origin: Vec2) -> (f64, Vec2) {
+    let triangle = |a: Vec2, b: Vec2| {
+        let area = 0.5 * cross(a, b);
+        (
+            area,
+            [area * (a[0] + b[0]) / 3.0, area * (a[1] + b[1]) / 3.0],
+        )
+    };
+    let mut area = 0.0;
+    let mut moment = [0.0; 2];
+    let mut add = |(a, m): (f64, Vec2)| {
+        area += a;
+        moment = [moment[0] + m[0], moment[1] + m[1]];
+    };
+    let spans = &boundary.spans;
+    for (index, span) in spans.iter().enumerate() {
+        let start = sub(span.start(), origin);
+        let end = sub(span.end(), origin);
+        match span.geometry {
+            Span2::Line(_) => add(triangle(start, end)),
+            Span2::Arc(arc) => {
+                // The fan over an arc: the triangles from its ends to its centre, and the
+                // sector the arc bounds about that centre.
+                let center = sub(arc.center, origin);
+                let (radius, sweep) = (arc.radius(), arc.sweep());
+                let sector = 0.5 * radius * radius * sweep;
+                let middle = arc.start_angle() + 0.5 * sweep;
+                let reach = 2.0 / 3.0 * radius.powi(3) * (0.5 * sweep).sin();
+                add(triangle(start, center));
+                add((
+                    sector,
+                    [
+                        sector * center[0] + reach * middle.cos(),
+                        sector * center[1] + reach * middle.sin(),
+                    ],
+                ));
+                add(triangle(center, end));
+            }
+        }
+        // Spans meet within the length tolerance; close any gap as `signed_area` does.
+        let next = sub(spans[(index + 1) % spans.len()].start(), origin);
+        if next != end {
+            add(triangle(end, next));
+        }
+    }
+    (area, moment)
+}
+
+/// Each face of an exact region, as its key, its outer loop and its holes.
+fn region_faces(region: &BoundaryRegion) -> Result<Vec<(String, usize, Vec<usize>)>> {
     let mut holes: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     for (index, candidate) in region.loops.iter().enumerate() {
         if candidate.signed_area() < 0.0 {
@@ -254,18 +347,7 @@ pub fn profile_faces(profile: &CompiledProfile) -> Result<Vec<ProfileFace>> {
             format!("{name}#{repeat}")
         };
         *repeat += 1;
-        let own_holes = holes.remove(&outer).unwrap_or_default();
-        let outline = BoundaryRegion {
-            loops: vec![candidate.clone()],
-            operation_id: region.operation_id.clone(),
-        };
-        faces.push(ProfileFace {
-            key,
-            outer: Some(outer),
-            source_ids: moving_sources(profile, region, outer, &own_holes)?,
-            holes: own_holes,
-            bounds: region_bounds(&outline)?,
-        });
+        faces.push((key, outer, holes.remove(&outer).unwrap_or_default()));
     }
     Ok(faces)
 }

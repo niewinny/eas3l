@@ -2,13 +2,14 @@
 use eas3l_model::sketch::*;
 use eas3l_sketch::commands::{apply_command, pick_faces, Command};
 use eas3l_sketch::compiler::{compile_profile, CompiledProfile};
-use eas3l_sketch::faces::{face_contains, profile_faces, ProfileFace, SMOOTH_FACE};
+use eas3l_sketch::faces::{face_centers, face_contains, profile_faces, ProfileFace, SMOOTH_FACE};
 use eas3l_sketch::interaction::{
     query_drawn_snaps, query_selection_box, query_selection_hits, query_snaps, selectable_refs,
     visible_stretches, Projection, SelectionMode, SelectionRef, SnapCandidate, SnapKind,
     SnapSettings,
 };
 use std::collections::BTreeSet;
+use std::f64::consts::PI;
 
 const POINTS: SelectionMode = SelectionMode::Points;
 const EDGES: SelectionMode = SelectionMode::Edges;
@@ -894,6 +895,7 @@ fn drawn_snaps(model: &Model, local: [f64; 2], anchor: Option<[f64; 2]>) -> Vec<
     query_drawn_snaps(
         &model.document,
         profile.as_ref(),
+        &[],
         local,
         &screen(),
         None,
@@ -1134,6 +1136,7 @@ fn a_points_guide_crosses_only_what_is_drawn() {
         query_drawn_snaps(
             &model.document,
             profile.as_ref(),
+            &[],
             local,
             &screen(),
             None,
@@ -1703,4 +1706,94 @@ fn a_dangling_branch_does_not_remove_a_closed_outline() {
     let operations = eas3l_sketch::faces::closed_shape_operations(&model).unwrap();
     assert_eq!(operations.len(), 1);
     assert!(!operations[0].source_ids().contains(&"branch".into()));
+}
+
+fn near(a: [f64; 2], b: [f64; 2]) -> bool {
+    (a[0] - b[0]).hypot(a[1] - b[1]) < 1e-9
+}
+
+#[test]
+fn a_face_centre_is_the_centroid_of_its_area_with_its_holes_taken_out() {
+    let mut model = empty_model();
+    rectangle(&mut model, "box", [-40.0, -20.0], [20.0, 10.0]);
+    let centers = face_centers(&compile_profile(&model, Some("box")).unwrap()).unwrap();
+    assert_eq!(centers.len(), 1);
+    assert!(near(centers[0].1, [-10.0, -5.0]), "{centers:?}");
+    // A half disc's lies 4r/3pi above its chord.
+    let model = half_disc_with_a_notch();
+    let centers = face_centers(&compile_profile(&model, Some("disc")).unwrap()).unwrap();
+    assert!(near(centers[0].1, [0.0, 40.0 / PI]), "{centers:?}");
+    // A hole away from a plate's middle moves the plate's the other way.
+    let mut model = empty_model();
+    rectangle(&mut model, "plate", [-30.0, -20.0], [30.0, 20.0]);
+    circle(&mut model, "hole", [10.0, 0.0], 8.0);
+    combine(
+        &mut model,
+        "cut",
+        OperationKind::Difference,
+        "plate",
+        "hole",
+        0.0,
+    );
+    let centers = face_centers(&compile_profile(&model, None).unwrap()).unwrap();
+    let hole = PI * 64.0;
+    assert_eq!(centers.len(), 1);
+    assert!(
+        near(centers[0].1, [-10.0 * hole / (2400.0 - hole), 0.0]),
+        "{centers:?}"
+    );
+}
+
+#[test]
+fn a_closed_shape_offers_its_centre_unless_a_point_is_there_or_a_move_reshapes_it() {
+    let mut model = empty_model();
+    rectangle(&mut model, "box", [-40.0, -20.0], [20.0, 10.0]);
+    circle(&mut model, "ring", [50.0, 50.0], 20.0);
+    let shapes: Vec<_> = ["box", "ring"]
+        .into_iter()
+        .map(|id| compile_profile(&model, Some(id)).unwrap())
+        .collect();
+    let faces: Vec<&CompiledProfile> = shapes.iter().collect();
+    let snaps = |local: [f64; 2], faces: &[&CompiledProfile], stretched: &[String]| {
+        query_drawn_snaps(
+            &model.document,
+            None,
+            faces,
+            local,
+            &screen(),
+            None,
+            &SnapSettings::default(),
+            None,
+            &[],
+            stretched,
+            None,
+            None,
+            None,
+        )
+        .unwrap()
+    };
+    let centre = |snaps: Vec<SnapCandidate>| {
+        snaps
+            .into_iter()
+            .filter(|s| s.kind == SnapKind::Center)
+            .collect::<Vec<_>>()
+    };
+    let hits = snaps([-9.0, -4.0], &faces, &[]);
+    assert_eq!(hits[0].kind, SnapKind::Center);
+    assert!(near(hits[0].position, [-10.0, -5.0]), "{hits:?}");
+    let key = &profile_faces(&shapes[0]).unwrap()[0].key;
+    assert_eq!(
+        hits[0].reference,
+        SelectionRef::new("operation", "box", key)
+    );
+    assert_eq!(hits[0].relation.as_deref(), Some("face_center"));
+    assert!(hits[0].point_id.is_none());
+    // Without the shapes' own profiles there is no face to have a centre.
+    assert!(centre(snaps([-9.0, -4.0], &[], &[])).is_empty());
+    // The circle's centre is its point: one target, which shares that point.
+    let on_ring = centre(snaps([51.0, 51.0], &faces, &[]));
+    assert_eq!(on_ring.len(), 1, "{on_ring:?}");
+    assert_eq!(on_ring[0].point_id.as_deref(), Some("ring:center"));
+    // A move that stretches the box would leave its centre behind: it offers none.
+    assert!(centre(snaps([-9.0, -4.0], &faces, &["box:edge0".into()])).is_empty());
 }

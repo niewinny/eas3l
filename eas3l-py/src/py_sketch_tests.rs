@@ -401,6 +401,20 @@ pointer = projection.pointer_local((0.0, 0.0))
 snaps = query_snaps(model.document, pointer, projection)
 assert snaps[0].point_id == 'rectangle:p0'
 assert snaps[0].revision == model.revision
+from eas3l_native.sketch import compile_profile
+middle = projection.pointer_local((200.0, 150.0))
+face = compile_profile(model, model.output_id)
+centre = query_snaps(model.document, middle, projection, face_profiles=[face])
+assert centre[0].kind == 'CENTER' and centre[0].relation == 'face_center', centre
+assert centre[0].point_id is None and centre[0].reference.kind == 'operation'
+assert max(abs(a - b) for a, b in zip(centre[0].position, (2.0, 1.5))) < 1e-9, centre
+assert not query_snaps(model.document, middle, projection)
+try:
+    query_snaps(model.document, middle, projection, face_profiles=[model])
+except TypeError:
+    pass
+else:
+    raise AssertionError('a face profile must be a CompiledProfile')
 assert guide_segments(model.document, 'rectangle:edge0')
 hits = (
     HitResult(SelectionRef('point', 'rectangle:p0'), (0.0, 0.0), 1.0),

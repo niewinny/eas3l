@@ -1337,8 +1337,9 @@ impl Projection {
 /// one is given: the domain an edit in progress has grown to, which they are drawn to.
 /// `exclude_ids` leaves out points and sources, a source with its points; `stretched_ids`
 /// names sources a move reshapes, which offer nothing while their points stay targets.
+/// `face_profiles`, `CompiledProfile`s of closed shapes, offer the centres of their faces.
 #[pyfunction]
-#[pyo3(signature = (document, pointer_local, project, *, pointer_screen = None, settings = None, allowed_kinds = None, exclude_ids = None, stretched_ids = None, acquired = None, anchor = None, profile = None, domain = None))]
+#[pyo3(signature = (document, pointer_local, project, *, pointer_screen = None, settings = None, allowed_kinds = None, exclude_ids = None, stretched_ids = None, acquired = None, anchor = None, profile = None, face_profiles = None, domain = None))]
 #[allow(clippy::too_many_arguments)]
 fn query_snaps<'py>(
     py: Python<'py>,
@@ -1357,8 +1358,23 @@ fn query_snaps<'py>(
     acquired: Option<&Bound<'py, PyAny>>,
     anchor: Option<&Bound<'py, PyAny>>,
     profile: Option<&Bound<'py, PyAny>>,
+    face_profiles: Option<&Bound<'py, PyAny>>,
     domain: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyTuple>> {
+    let faces = match tuple_of(py, face_profiles)? {
+        Some(profiles) => profiles
+            .try_iter()?
+            .map(|profile| {
+                Ok(profile?
+                    .cast::<CompiledProfile>()
+                    .map_err(|_| PyTypeError::new_err("expected CompiledProfile face profiles"))?
+                    .get()
+                    .inner
+                    .clone())
+            })
+            .collect::<PyResult<Vec<_>>>()?,
+        None => vec![],
+    };
     let domain = domain
         .map(|domain| {
             domain
@@ -1411,9 +1427,11 @@ fn query_snaps<'py>(
     let hits = checked(
         py,
         py.detach(|| {
+            let faces: Vec<_> = faces.iter().map(|face| face.as_ref()).collect();
             native::query_drawn_snaps(
                 &inner,
                 profile.as_deref(),
+                &faces,
                 pointer_local,
                 projection,
                 pointer_screen,

@@ -2,6 +2,7 @@ use super::selection::{Exposure, Shown};
 use super::*;
 use crate::compiler::CompiledProfile;
 use crate::document::{source_geometry, SourceGeometry};
+use crate::faces::face_centers;
 use crate::topology::parameter;
 use eas3l_model::sketch::Domain;
 use eas3l_sdf::field2::{
@@ -431,6 +432,7 @@ pub fn query_snaps(
     query_drawn_snaps(
         document,
         None,
+        &[],
         pointer_local,
         project,
         pointer_screen,
@@ -459,6 +461,10 @@ pub fn query_snaps(
 /// drawing an edit in progress passes the domain that edit has grown to, which is the one its
 /// guides are drawn to, while the snap still belongs to `document` and its revision.
 ///
+/// Each profile in `faces`, a closed shape's own, offers the centre of each of its faces,
+/// unless a point is there already. A face with an excluded or stretched source offers
+/// nothing: a move carries or reshapes it, and its centre is where it was.
+///
 /// An excluded source leaves out its points too. A source in `stretched_ids` is one a move
 /// reshapes without carrying it whole: it offers nothing and covers no point's guide, being
 /// where it was and not where it goes, but its points stay targets unless excluded.
@@ -466,6 +472,7 @@ pub fn query_snaps(
 pub fn query_drawn_snaps(
     document: &Document,
     profile: Option<&CompiledProfile>,
+    faces: &[&CompiledProfile],
     pointer_local: [f64; 2],
     project: &Projection,
     pointer_screen: Option<[f64; 2]>,
@@ -561,6 +568,41 @@ pub fn query_drawn_snaps(
             0,
             None,
         );
+    }
+    if collect.allowed.contains(&SnapKind::Center) {
+        let reach = settings.point_release_px;
+        for face in faces {
+            if face
+                .source_ids
+                .iter()
+                .any(|id| silent.contains(id.as_str()))
+            {
+                continue;
+            }
+            for (key, center) in face_centers(face)? {
+                let near = project
+                    .project(center)
+                    .is_some_and(|screen| distance(screen, pointer) <= reach);
+                if near
+                    && !document
+                        .points
+                        .iter()
+                        .any(|p| distance(p.position, center) <= tolerance)
+                {
+                    collect.add(
+                        SnapKind::Center,
+                        center,
+                        SelectionRef::new("operation", &face.output_id, &key),
+                        None,
+                        Some("face_center"),
+                        None,
+                        None,
+                        0,
+                        None,
+                    );
+                }
+            }
+        }
     }
     let mut entities: Vec<_> = document
         .entities

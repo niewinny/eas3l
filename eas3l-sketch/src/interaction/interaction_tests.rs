@@ -190,6 +190,7 @@ fn guides_reach_the_domain_they_are_drawn_to() {
         query_drawn_snaps(
             &d,
             None,
+            &[],
             [70.0, 142.0],
             &project,
             None,
@@ -1343,7 +1344,18 @@ fn a_stretched_source_offers_nothing_but_keeps_its_points_and_their_guides() {
     };
     let snaps = |pointer: [f64; 2], exclude: &[String], stretched: &[String]| {
         query_drawn_snaps(
-            &d, None, pointer, &project, None, &settings, None, exclude, stretched, None, None,
+            &d,
+            None,
+            &[],
+            pointer,
+            &project,
+            None,
+            &settings,
+            None,
+            exclude,
+            stretched,
+            None,
+            None,
             None,
         )
         .unwrap()
