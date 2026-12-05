@@ -389,7 +389,7 @@ pub struct SnapSettings {
     pub enabled_kinds: BTreeSet<SnapKind>,
     pub priority_band_px: f64,
     /// A point target's reach: points, centres, midpoints, intersections and tangent
-    /// points acquire from a little farther than an edge does, and win over any edge.
+    /// points acquire from a little farther than an edge does.
     pub point_acquire_px: f64,
     pub point_release_px: f64,
 }
@@ -407,8 +407,8 @@ impl Default for SnapSettings {
     }
 }
 impl SnapKind {
-    /// A target at one point, not along a curve. One that lies on an edge is never nearer
-    /// the cursor than that edge, so it must outrank edges to be snapped to at all.
+    /// A target at one point, not along a curve. It reaches a little farther than a curve
+    /// does; which target wins is the snap query's ranking.
     pub fn is_point(self) -> bool {
         matches!(
             self,

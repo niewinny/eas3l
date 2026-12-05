@@ -181,6 +181,17 @@ impl IntersectionCurve<'_> {
             }
         }
     }
+    /// Whether `p`, a point of this curve, lies on its source's drawn edge, not on a guide
+    /// or on the support past the edge's ends.
+    fn on_edge(&self, p: [f64; 2]) -> Result<bool> {
+        Ok(match (self.reference.subpart.as_str(), &self.geometry) {
+            ("line_segment" | "arc_span" | "circle", _) => true,
+            ("support_line", SourceGeometry::Line(line)) => {
+                on_own_segment(line, p, self.tolerance) && shows(self.shown, p, self.tolerance)?
+            }
+            _ => false,
+        })
+    }
     fn circle(&self) -> Result<Circle2> {
         match &self.geometry {
             SourceGeometry::Circle(c) => Ok(*c),
@@ -216,8 +227,11 @@ struct Collector<'a> {
     allowed: BTreeSet<SnapKind>,
     acquired: Option<&'a SnapCandidate>,
     candidates: Vec<SnapCandidate>,
+    /// Each candidate's rank, see `rank`.
+    ranks: Vec<u8>,
 }
 impl Collector<'_> {
+    /// Offers a target, if it is in reach; returns whether it was.
     fn add(
         &mut self,
         kind: SnapKind,
@@ -229,12 +243,12 @@ impl Collector<'_> {
         branch_hint: Option<[f64; 2]>,
         solution: usize,
         measured: Option<f64>,
-    ) {
+    ) -> bool {
         if !self.allowed.contains(&kind) {
-            return;
+            return false;
         }
         let Some(screen) = self.project.project(position) else {
-            return;
+            return false;
         };
         let distance = measured.unwrap_or_else(|| distance(screen, self.pointer));
         let candidate = SnapCandidate {
@@ -257,11 +271,13 @@ impl Collector<'_> {
         });
         // Grid steps cover the whole plane: even a coarse grid must offer its nearest
         // point outside the geometry acquisition radius.
-        if distance.is_finite()
-            && (kind == SnapKind::Grid || distance <= self.settings.reach(kind, retained))
-        {
+        let offered = distance.is_finite()
+            && (kind == SnapKind::Grid || distance <= self.settings.reach(kind, retained));
+        if offered {
             self.candidates.push(candidate);
+            self.ranks.push(rank(kind));
         }
+        offered
     }
     fn curve(
         &mut self,
@@ -343,6 +359,30 @@ impl Collector<'_> {
         Ok(())
     }
 }
+/// Which targets come first. A target in reach comes before every target of a later rank,
+/// however much nearer the cursor that one is: a vertex on an edge is never nearer than the
+/// edge itself, and would otherwise never win. Within a rank the nearest comes first.
+///
+/// Vertices first, then the points an edge offers (tangent points from the last placed
+/// point, midpoints), then the drawn edges themselves, then centres, then where guide lines
+/// cross, then the guide lines, then the grid, which is a fallback.
+fn rank(kind: SnapKind) -> u8 {
+    match kind {
+        SnapKind::Point => 0,
+        SnapKind::Tangent => 1,
+        SnapKind::Midpoint => 2,
+        // EDGE_CROSSING is 3.
+        SnapKind::Segment | SnapKind::Arc | SnapKind::Circle => 4,
+        SnapKind::Center => 5,
+        SnapKind::Intersection => 6,
+        SnapKind::Extension | SnapKind::Support | SnapKind::Guide => 7,
+        SnapKind::Grid => 8,
+    }
+}
+/// A crossing on a drawn edge is a point of that edge: it comes before the edge, as a
+/// midpoint does, or it would never win over it.
+const EDGE_CROSSING: u8 = 3;
+
 fn priority(kind: SnapKind) -> u8 {
     match kind {
         SnapKind::Point => 0,
@@ -471,6 +511,7 @@ pub fn query_drawn_snaps(
         allowed,
         acquired,
         candidates: vec![],
+        ranks: vec![],
     };
     let need_intersections = collect.allowed.contains(&SnapKind::Intersection);
     let mut intersection_curves = vec![];
@@ -782,8 +823,7 @@ pub fn query_drawn_snaps(
                 for (solution, p) in intersections(a, b)?.into_iter().enumerate() {
                     if (0..2)
                         .all(|i| p[i] >= guide_domain.minimum[i] && p[i] <= guide_domain.maximum[i])
-                    {
-                        collect.add(
+                        && collect.add(
                             SnapKind::Intersection,
                             p,
                             a.reference.clone(),
@@ -793,7 +833,10 @@ pub fn query_drawn_snaps(
                             Some(p),
                             solution,
                             None,
-                        );
+                        )
+                        && (a.on_edge(p)? || b.on_edge(p)?)
+                    {
+                        *collect.ranks.last_mut().expect("just offered") = EDGE_CROSSING;
                     }
                 }
             }
@@ -835,19 +878,10 @@ pub fn query_drawn_snaps(
             }
         }
     }
-    // A point in reach comes first, however near an edge passes: a vertex on an edge is
-    // never nearer the cursor than the edge itself. Then edges and guides, then the grid,
-    // which is a fallback. Within each, the cursor's nearest target wins, including while
-    // another is acquired.
-    let tier = |kind: SnapKind| match kind {
-        SnapKind::Grid => 2,
-        kind if kind.is_point() => 0,
-        _ => 1,
-    };
-    collect
-        .candidates
-        .sort_by(|a, b| tier(a.kind).cmp(&tier(b.kind)).then(nearest_first(a, b)));
-    Ok(collect.candidates)
+    // By rank, then the cursor's nearest, including while another target is acquired.
+    let mut ranked: Vec<_> = collect.ranks.into_iter().zip(collect.candidates).collect();
+    ranked.sort_by(|(rank_a, a), (rank_b, b)| rank_a.cmp(rank_b).then(nearest_first(a, b)));
+    Ok(ranked.into_iter().map(|(_, candidate)| candidate).collect())
 }
 
 /// The cursor's nearest target first; at one distance, by kind, then by identity.

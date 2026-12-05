@@ -1062,6 +1062,91 @@ fn each_point_has_one_x_and_one_y_guide_unless_a_dashed_line_draws_it() {
         .iter()
         .any(|g| g.point_id == "a" && g.start == [-300.0, 0.0] && g.end == [300.0, 0.0]));
 }
+/// A drawn base p-q; a small circle about k, whose upright guide crosses the base; a big
+/// circle about o; and points whose guides cross near o and away from everything.
+fn ranked() -> Document {
+    let mut d = Document::new("ranked");
+    d.revision = 1;
+    d.domain = eas3l_model::sketch::Domain {
+        minimum: [-500.0; 2],
+        maximum: [500.0; 2],
+    };
+    d.points = vec![
+        point("p", 0.0, 0.0),
+        point("q", 80.0, 0.0),
+        point("k", 60.0, -40.0),
+        point("o", 100.0, 100.0),
+        point("s1", 104.0, 300.0),
+        point("t1", 300.0, 104.0),
+        point("s2", 120.0, 300.0),
+        point("t2", 300.0, 120.0),
+    ];
+    d.entities = vec![
+        line("base", "p", "q", "none"),
+        Entity::Circle {
+            id: "dot".into(),
+            center: "k".into(),
+            radius: 3.0,
+            construction: false,
+        },
+        Entity::Circle {
+            id: "ring".into(),
+            center: "o".into(),
+            radius: 50.0,
+            construction: false,
+        },
+    ];
+    d
+}
+#[test]
+fn snaps_rank_vertices_edge_points_edges_centres_crossings_then_guides() {
+    let d = ranked();
+    let project = Projection::affine([1.0; 2], [0.0; 2]).unwrap();
+    let first = |pointer: [f64; 2], without: &[SnapKind]| {
+        let mut settings = SnapSettings::default();
+        for kind in without {
+            settings.enabled_kinds.remove(kind);
+        }
+        let hits = query_snaps(
+            &d,
+            pointer,
+            &project,
+            None,
+            &settings,
+            None,
+            &[],
+            None,
+            None,
+        )
+        .unwrap();
+        (hits[0].kind, hits[0].position)
+    };
+    // A vertex, though the base passes nearer.
+    assert_eq!(first([78.5, 1.0], &[]), (SnapKind::Point, [80.0, 0.0]));
+    // The base's midpoint, though the base passes nearer.
+    assert_eq!(first([41.0, 1.0], &[]), (SnapKind::Midpoint, [40.0, 0.0]));
+    // Where k's upright guide crosses the base, though the base passes nearer.
+    assert_eq!(
+        first([62.0, 1.0], &[]),
+        (SnapKind::Intersection, [60.0, 0.0])
+    );
+    // Along the base, though its guide runs there too.
+    let (kind, position) = first([20.0, 1.0], &[]);
+    assert_eq!(kind, SnapKind::Segment);
+    assert!(distance(position, [20.0, 0.0]) < 1e-6, "{position:?}");
+    // The small circle, though its centre is nearer.
+    let (kind, _) = first([60.5, -39.5], &[SnapKind::Guide]);
+    assert_eq!(kind, SnapKind::Circle);
+    // o, a centre, though guides cross nearer.
+    assert_eq!(
+        first([103.0, 104.0], &[]),
+        (SnapKind::Center, [100.0, 100.0])
+    );
+    // Where two guides cross, though each guide passes nearer.
+    let (kind, position) = first([120.5, 121.0], &[]);
+    assert_eq!(kind, SnapKind::Intersection);
+    assert!(distance(position, [120.0, 120.0]) < 1e-9, "{position:?}");
+}
 #[test]
 fn point_guides_snap_and_cross_each_other_and_edges() {
     let d = guided();
@@ -1099,11 +1184,20 @@ fn point_guides_snap_and_cross_each_other_and_edges() {
     // Where b's height meets f's x, and where g's height meets the slanted line.
     let crossings = only(&[SnapKind::Guide, SnapKind::Intersection]);
     let hits = snaps([30.4, 20.3], &crossings, &[]);
+    // b's height also crosses the drawn post, at its foot: a crossing on a drawn edge comes
+    // before a crossing of two guides, however much nearer that one is.
     assert_eq!(hits[0].kind, SnapKind::Intersection);
-    assert!(distance(hits[0].position, [30.0, 20.0]) < 1e-9);
+    assert!(distance(hits[0].position, [40.0, 20.0]) < 1e-9);
+    assert!([
+        &hits[0].reference,
+        hits[0].secondary_reference.as_ref().unwrap()
+    ]
+    .contains(&&SelectionRef::new("entity", "post", "line_segment")));
+    assert_eq!(hits[1].kind, SnapKind::Intersection);
+    assert!(distance(hits[1].position, [30.0, 20.0]) < 1e-9);
     let pair = [
-        hits[0].reference.clone(),
-        hits[0].secondary_reference.clone().unwrap(),
+        hits[1].reference.clone(),
+        hits[1].secondary_reference.clone().unwrap(),
     ];
     assert!(pair.contains(&SelectionRef::new("point", "b", "horizontal_guide")));
     assert!(pair.contains(&SelectionRef::new("point", "f", "vertical_guide")));
