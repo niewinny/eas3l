@@ -1148,6 +1148,60 @@ fn snaps_rank_vertices_edge_points_edges_centres_crossings_then_guides() {
     assert!(distance(position, [120.0, 120.0]) < 1e-9, "{position:?}");
 }
 #[test]
+fn drawn_edges_offer_the_foot_of_a_perpendicular_from_the_anchor() {
+    let d = ranked();
+    let project = Projection::affine([1.0; 2], [0.0; 2]).unwrap();
+    let settings = SnapSettings::default();
+    let snaps = |pointer: [f64; 2], anchor: Option<[f64; 2]>| {
+        query_snaps(
+            &d,
+            pointer,
+            &project,
+            None,
+            &settings,
+            None,
+            &[],
+            None,
+            anchor,
+        )
+        .unwrap()
+    };
+    let square = |hits: Vec<SnapCandidate>| {
+        hits.into_iter()
+            .filter(|s| s.kind == SnapKind::Perpendicular)
+            .collect::<Vec<_>>()
+    };
+    // Square onto the base from above, before its midpoint, which is in reach too.
+    let hits = snaps([31.0, 1.0], Some([30.0, 50.0]));
+    assert_eq!(hits[0].kind, SnapKind::Perpendicular);
+    assert!(distance(hits[0].position, [30.0, 0.0]) < 1e-9);
+    assert_eq!(
+        hits[0].reference,
+        SelectionRef::new("entity", "base", "line_segment")
+    );
+    assert_eq!(hits[0].relation.as_deref(), Some("perpendicular"));
+    assert!(hits[0].point_id.is_none());
+    assert!(hits.iter().any(|s| s.kind == SnapKind::Midpoint));
+    // Without an anchor there is nothing to be square from.
+    assert!(square(snaps([31.0, 1.0], None)).is_empty());
+    // Past the base's end the foot is on no drawn edge.
+    assert!(square(snaps([99.0, 1.0], Some([100.0, 50.0]))).is_empty());
+    // From a point of the base, the foot is that point.
+    assert!(square(snaps([31.0, 1.0], Some([30.0, 0.0]))).is_empty());
+    // A circle is met square at both ends of the diameter through the anchor.
+    let near = square(snaps([101.0, 151.0], Some([100.0, 200.0])));
+    assert_eq!(near.len(), 1, "{near:?}");
+    assert!(distance(near[0].position, [100.0, 150.0]) < 1e-9);
+    assert_eq!(
+        near[0].reference,
+        SelectionRef::new("entity", "ring", "circle")
+    );
+    assert_eq!(near[0].solution, 0);
+    let far = square(snaps([101.0, 51.0], Some([100.0, 200.0])));
+    assert!(distance(far[0].position, [100.0, 50.0]) < 1e-9);
+    assert_eq!(far[0].solution, 1);
+}
+#[test]
 fn point_guides_snap_and_cross_each_other_and_edges() {
     let d = guided();
     let project = Projection::affine([1.0; 2], [0.0; 2]).unwrap();

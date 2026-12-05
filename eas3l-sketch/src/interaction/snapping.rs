@@ -152,6 +152,25 @@ fn on_own_segment(line: &Segment2, p: [f64; 2], tolerance: f64) -> bool {
     t >= -tolerance && t <= line.length() + tolerance
 }
 
+/// The ends of the circle's diameter through `p`, nearer first and numbered so, or none
+/// when `p` is at the centre and every diameter runs through it.
+fn diameter_ends(
+    center: [f64; 2],
+    radius: f64,
+    p: [f64; 2],
+    tolerance: f64,
+) -> impl Iterator<Item = (usize, [f64; 2])> {
+    let delta = [p[0] - center[0], p[1] - center[1]];
+    let d = delta[0].hypot(delta[1]);
+    let ends = (d > tolerance).then(|| {
+        [1.0, -1.0].map(|side| {
+            let scale = side * radius / d;
+            [center[0] + delta[0] * scale, center[1] + delta[1] * scale]
+        })
+    });
+    ends.into_iter().flatten().enumerate()
+}
+
 #[derive(Clone)]
 struct IntersectionCurve<'a> {
     reference: SelectionRef,
@@ -363,13 +382,13 @@ impl Collector<'_> {
 /// however much nearer the cursor that one is: a vertex on an edge is never nearer than the
 /// edge itself, and would otherwise never win. Within a rank the nearest comes first.
 ///
-/// Vertices first, then the points an edge offers (tangent points from the last placed
-/// point, midpoints), then the drawn edges themselves, then centres, then where guide lines
-/// cross, then the guide lines, then the grid, which is a fallback.
+/// Vertices first, then the points an edge offers (square to it or tangent to it from the
+/// last placed point, its midpoint), then the drawn edges themselves, then centres, then
+/// where guide lines cross, then the guide lines, then the grid, which is a fallback.
 fn rank(kind: SnapKind) -> u8 {
     match kind {
         SnapKind::Point => 0,
-        SnapKind::Tangent => 1,
+        SnapKind::Perpendicular | SnapKind::Tangent => 1,
         SnapKind::Midpoint => 2,
         // EDGE_CROSSING is 3.
         SnapKind::Segment | SnapKind::Arc | SnapKind::Circle => 4,
@@ -389,7 +408,7 @@ fn priority(kind: SnapKind) -> u8 {
         SnapKind::Center => 1,
         SnapKind::Intersection => 2,
         SnapKind::Midpoint => 3,
-        SnapKind::Tangent => 4,
+        SnapKind::Perpendicular | SnapKind::Tangent => 4,
         SnapKind::Arc | SnapKind::Circle | SnapKind::Segment => 5,
         SnapKind::Extension => 6,
         SnapKind::Support => 7,
@@ -431,6 +450,10 @@ pub fn query_snaps(
 ///
 /// Every point offers a guide along each drawing axis, as `point_guides` draws them, and
 /// their crossings with each other and with edges and guides are intersections.
+///
+/// With an `anchor`, the point a drawing goes on from, each drawn edge also offers where a
+/// line from the anchor would meet it square, and each circle or arc where such a line would
+/// touch it.
 ///
 /// Guides, supports and their crossings reach to `domain`, or to the document's own. A host
 /// drawing an edit in progress passes the domain that edit has grown to, which is the one its
@@ -773,6 +796,50 @@ pub fn query_drawn_snaps(
                                 );
                             }
                         }
+                    }
+                }
+            }
+            if collect.allowed.contains(&SnapKind::Perpendicular) {
+                // Where a line from the anchor meets the drawn edge square: on a line, the
+                // foot of the perpendicular; on a circle or an arc, either end of the diameter
+                // the anchor lies on. A foot at the anchor itself would draw nothing.
+                let (subpart, feet): (&str, Vec<(usize, [f64; 2])>) = match &geometry {
+                    SourceGeometry::Line(line) => {
+                        let d = line.direction();
+                        let t =
+                            (anchor[0] - line.start[0]) * d[0] + (anchor[1] - line.start[1]) * d[1];
+                        let foot = [line.start[0] + d[0] * t, line.start[1] + d[1] * t];
+                        let on = on_own_segment(line, foot, tolerance);
+                        ("line_segment", if on { vec![(0, foot)] } else { vec![] })
+                    }
+                    SourceGeometry::Arc(a) => {
+                        let mut feet = vec![];
+                        for (index, foot) in diameter_ends(a.center, a.radius(), anchor, tolerance)
+                        {
+                            if numeric(a.contains_point(foot))? {
+                                feet.push((index, foot));
+                            }
+                        }
+                        ("arc_span", feet)
+                    }
+                    SourceGeometry::Circle(c) => (
+                        "circle",
+                        diameter_ends(c.center, c.radius, anchor, tolerance).collect(),
+                    ),
+                };
+                for (index, foot) in feet {
+                    if distance(foot, anchor) > tolerance && shows(shown, foot, tolerance)? {
+                        collect.add(
+                            SnapKind::Perpendicular,
+                            foot,
+                            SelectionRef::new("entity", id, subpart),
+                            None,
+                            Some("perpendicular"),
+                            None,
+                            Some(foot),
+                            index,
+                            None,
+                        );
                     }
                 }
             }

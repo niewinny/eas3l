@@ -86,7 +86,7 @@ fn register_kinds(module: &Bound<'_, PyModule>) -> PyResult<()> {
         "SNAP_KINDS",
         tuple(names(&all_of!(SnapKind:
             Point, Center, Midpoint, Segment, Support, Arc, Circle, Extension,
-            Intersection, Grid, Tangent, Guide,
+            Intersection, Grid, Tangent, Guide, Perpendicular,
         )))?,
     )?;
     let drawings = all_of!(DrawingKind: Line, Rectangle, Circle, Arc, Polygon);

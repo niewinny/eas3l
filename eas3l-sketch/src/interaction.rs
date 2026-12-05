@@ -343,6 +343,8 @@ pub enum SnapKind {
     Grid,
     Tangent,
     Guide,
+    /// The foot of the perpendicular from the last placed point onto a drawn edge.
+    Perpendicular,
 }
 impl SnapKind {
     pub fn name(self) -> &'static str {
@@ -359,6 +361,7 @@ impl SnapKind {
             Self::Grid => "GRID",
             Self::Tangent => "TANGENT",
             Self::Guide => "GUIDE",
+            Self::Perpendicular => "PERPENDICULAR",
         }
     }
     pub fn all() -> BTreeSet<Self> {
@@ -375,6 +378,7 @@ impl SnapKind {
             Self::Grid,
             Self::Tangent,
             Self::Guide,
+            Self::Perpendicular,
         ]
         .into_iter()
         .collect()
@@ -388,8 +392,8 @@ pub struct SnapSettings {
     pub grid_step: Option<f64>,
     pub enabled_kinds: BTreeSet<SnapKind>,
     pub priority_band_px: f64,
-    /// A point target's reach: points, centres, midpoints, intersections and tangent
-    /// points acquire from a little farther than an edge does.
+    /// A point target's reach: points, centres, midpoints, intersections, tangent points
+    /// and perpendicular feet acquire from a little farther than an edge does.
     pub point_acquire_px: f64,
     pub point_release_px: f64,
 }
@@ -412,7 +416,12 @@ impl SnapKind {
     pub fn is_point(self) -> bool {
         matches!(
             self,
-            Self::Point | Self::Center | Self::Midpoint | Self::Intersection | Self::Tangent
+            Self::Point
+                | Self::Center
+                | Self::Midpoint
+                | Self::Intersection
+                | Self::Tangent
+                | Self::Perpendicular
         )
     }
 }
