@@ -1446,6 +1446,15 @@ fn an_axis_ranks_with_the_guide_lines_and_before_the_grid() {
         "{:?}",
         hits[0].position
     );
+    // From the origin the origin is no target: the line would end where it starts.
+    let hits = snaps([-3.0, 2.0], None, [0.0, 0.0]);
+    assert!(
+        hits.iter().all(|s| s.reference.id != SKETCH_ORIGIN),
+        "{hits:?}"
+    );
+    assert!(snaps([-3.0, 2.0], None, [-80.0, 3.0])
+        .iter()
+        .any(|s| s.reference.id == SKETCH_ORIGIN));
     // Plumb from a point of the axis, the axis is left at once.
     let hits = snaps([-79.0, 5.0], None, [-80.0, 0.0]);
     assert_eq!(hits[0].reference, plumb);

@@ -912,9 +912,11 @@ pub fn query_drawn_snaps(
         }
     }
     // The sketch's own origin is a vertex, unless a point stands there already, which is
-    // then the target. Its axes are lines: endless ones, so a midpoint is all they lack.
+    // then the target, or the last placed point does: a line from the origin does not end
+    // on it. Its axes are lines: endless ones, so a midpoint is all they lack.
     let origin = [0.0, 0.0];
     if !excluded.contains(SKETCH_ORIGIN)
+        && !anchor.is_some_and(|a| distance(a, origin) <= tolerance)
         && !document.points.iter().any(|p| {
             !excluded_points.contains(p.id.as_str()) && distance(p.position, origin) <= tolerance
         })
