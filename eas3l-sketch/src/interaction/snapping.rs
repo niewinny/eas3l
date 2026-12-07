@@ -394,7 +394,8 @@ impl Collector<'_> {
 ///
 /// Vertices first, then the points an edge offers (square to it or tangent to it from the
 /// last placed point, its midpoint), then the drawn edges themselves, then centres, then
-/// where guide lines cross, then the guide lines, then the grid, which is a fallback.
+/// where guide lines cross, then the guide lines and the sketch's own axes (`AXIS_LINE`), then
+/// an axis a guide lies along (`AXIS_BEHIND_A_GUIDE`), then the grid, which is a fallback.
 fn rank(kind: SnapKind) -> u8 {
     match kind {
         SnapKind::Point => 0,
@@ -405,12 +406,21 @@ fn rank(kind: SnapKind) -> u8 {
         SnapKind::Center => 5,
         SnapKind::Intersection => 6,
         SnapKind::Extension | SnapKind::Support | SnapKind::Guide => 7,
-        SnapKind::Grid => 8,
+        SnapKind::Grid => 9,
     }
 }
 /// A crossing on a drawn edge is a point of that edge: it comes before the edge, as a
 /// midpoint does, or it would never win over it.
 const EDGE_CROSSING: u8 = 3;
+/// A place along one of the sketch's own axes. An axis is a line of the plane, not a drawn
+/// edge: it ranks with the guide lines, so the last placed point's level and plumb guides
+/// and every point's guides hold beside it, and the nearest line has the cursor.
+const AXIS_LINE: u8 = 7;
+/// A guide that lies along an axis stands for it: the level guide of a last point on the
+/// axis, a point's dashed guide, the dashed rest of a line drawn along it. The two are one
+/// line, but each measures the cursor's distance its own way, so which is nearer says
+/// nothing: the axis waits behind the guide lines there.
+const AXIS_BEHIND_A_GUIDE: u8 = 8;
 
 fn priority(kind: SnapKind) -> u8 {
     match kind {
@@ -941,7 +951,8 @@ pub fn query_drawn_snaps(
             .filter(|_| collect.allowed.contains(&SnapKind::Grid));
         for (axis, along) in [("x_axis", [1.0, 0.0]), ("y_axis", [0.0, 1.0])] {
             let along = drawing_to_local(along, document.drawing_axis_angle);
-            let at = |t: f64| [along[0] * t, along[1] * t];
+            // Plus zero: a place on the far side of the origin has no negative zero in it.
+            let at = |t: f64| [along[0] * t + 0.0, along[1] * t + 0.0];
             let reference = SelectionRef::new("datum", SKETCH_AXES, axis);
             if collect.allowed.contains(&SnapKind::Segment) {
                 let nearest =
@@ -951,7 +962,7 @@ pub fn query_drawn_snaps(
                     // goes to the grid's points along them, not anywhere between.
                     let t = p[0] * along[0] + p[1] * along[1];
                     let p = step.map_or(p, |step| at((t / step + 0.5).floor() * step));
-                    collect.add(
+                    if collect.add(
                         SnapKind::Segment,
                         p,
                         reference.clone(),
@@ -961,7 +972,9 @@ pub fn query_drawn_snaps(
                         None,
                         0,
                         Some(d),
-                    );
+                    ) {
+                        *collect.ranks.last_mut().expect("just offered") = AXIS_LINE;
+                    }
                 }
             }
             if need_intersections {
@@ -1089,6 +1102,25 @@ pub fn query_drawn_snaps(
                     0,
                     None,
                 );
+            }
+        }
+    }
+    // An axis steps behind a guide line whose place for the cursor lies on it.
+    for (axis, along) in [("x_axis", [1.0, 0.0]), ("y_axis", [0.0, 1.0])] {
+        let along = drawing_to_local(along, document.drawing_axis_angle);
+        let on_axis = |p: [f64; 2]| (p[0] * along[1] - p[1] * along[0]).abs() <= tolerance;
+        let an_axis =
+            |c: &SnapCandidate| c.reference.kind == "datum" && c.reference.id == SKETCH_AXES;
+        let covered = collect
+            .ranks
+            .iter()
+            .zip(&collect.candidates)
+            .any(|(rank, c)| *rank == AXIS_LINE && !an_axis(c) && on_axis(c.position));
+        if covered {
+            for (rank, c) in collect.ranks.iter_mut().zip(&collect.candidates) {
+                if *rank == AXIS_LINE && an_axis(c) && c.reference.subpart == axis {
+                    *rank = AXIS_BEHIND_A_GUIDE;
+                }
             }
         }
     }

@@ -1406,6 +1406,116 @@ fn an_axis_goes_to_the_grid_and_takes_a_foot_and_turns_with_the_drawing_axes() {
     assert!(distance(hits[0].position, [-40.0 * c, -40.0 * s]) < 1e-9);
 }
 #[test]
+fn an_axis_ranks_with_the_guide_lines_and_before_the_grid() {
+    let d = slanted();
+    let project = Projection::affine([1.0; 2], [0.0; 2]).unwrap();
+    let x_axis = SelectionRef::new("datum", SKETCH_AXES, "x_axis");
+    let level = SelectionRef::new("datum", "drawing_axes", "horizontal");
+    let plumb = SelectionRef::new("datum", "drawing_axes", "vertical");
+    let snaps = |pointer: [f64; 2], step: Option<f64>, anchor: [f64; 2]| {
+        let settings = SnapSettings {
+            grid_step: step,
+            ..SnapSettings::default()
+        };
+        query_snaps(
+            &d,
+            pointer,
+            &project,
+            None,
+            &settings,
+            None,
+            &[],
+            None,
+            Some(anchor),
+        )
+        .unwrap()
+    };
+    // Level with a last point that stands just off the axis: its own guide holds the
+    // cursor where it is the nearer line, with the axis in reach too, and the axis where
+    // that is nearer.
+    let hits = snaps([-60.0, 2.0], None, [-80.0, 3.0]);
+    assert_eq!(hits[0].kind, SnapKind::Guide);
+    assert_eq!(hits[0].reference, level);
+    assert_eq!(hits[0].position, [-60.0, 3.0]);
+    assert!(hits.iter().any(|s| s.reference == x_axis), "{hits:?}");
+    let hits = snaps([-60.0, 1.0], None, [-80.0, 3.0]);
+    assert_eq!(hits[0].reference, x_axis);
+    assert!(distance(hits[0].position, [-60.0, 0.0]) < 1e-6);
+    assert!(
+        hits[0].position[1].is_sign_positive(),
+        "{:?}",
+        hits[0].position
+    );
+    // Plumb from a point of the axis, the axis is left at once.
+    let hits = snaps([-79.0, 5.0], None, [-80.0, 0.0]);
+    assert_eq!(hits[0].reference, plumb);
+    assert_eq!(hits[0].position, [-80.0, 5.0]);
+    // And along the axis from that point the level guide is the axis: as free along it as
+    // it is anywhere, with the grid on too.
+    let hits = snaps([-62.4, 1.0], Some(10.0), [-80.0, 0.0]);
+    assert_eq!(hits[0].reference, level);
+    assert_eq!(hits[0].position, [-62.4, 0.0]);
+    // In a tilted view the two measure the cursor's distance differently, the axis to its
+    // nearest place on screen and the guide to the cursor's place in the plane: the guide
+    // stands for the axis all the same.
+    let tilted =
+        Projection::new([[10.0, 1.0, 500.0], [0.0, 10.0, 500.0], [0.002, 0.001, 1.0]]).unwrap();
+    let on = tilted.project([-62.4, 0.0]).unwrap();
+    let pointer = [on[0] + 1.0, on[1] + 3.0];
+    let local = tilted.pointer_local(pointer).unwrap();
+    let hits = query_snaps(
+        &d,
+        local,
+        &tilted,
+        Some(pointer),
+        &SnapSettings {
+            grid_step: Some(10.0),
+            ..SnapSettings::default()
+        },
+        None,
+        &[],
+        None,
+        Some([-80.0, 0.0]),
+    )
+    .unwrap();
+    assert_eq!(hits[0].reference, level, "{hits:?}");
+    assert_eq!(hits[0].position, [local[0], 0.0]);
+    let behind = hits.iter().position(|s| s.reference == x_axis).unwrap();
+    assert!(hits[..behind].iter().all(|s| s.kind != SnapKind::Grid));
+    assert!(hits[behind].distance_px < hits[0].distance_px, "{hits:?}");
+    // The dashed rest of a line drawn along the axis stands for the axis too.
+    let mut along = slanted();
+    along.points.push(point("e", 10.0, 0.0));
+    along.points.push(point("f", 20.0, 0.0));
+    along
+        .entities
+        .push(line("base", "e", "f", "infinite_support"));
+    let hits = query_snaps(
+        &along,
+        [-62.4, 1.0],
+        &project,
+        None,
+        &SnapSettings {
+            grid_step: Some(10.0),
+            ..SnapSettings::default()
+        },
+        None,
+        &[],
+        None,
+        None,
+    )
+    .unwrap();
+    assert_eq!(hits[0].reference.id, "base", "{hits:?}");
+    assert!(distance(hits[0].position, [-62.4, 0.0]) < 1e-6);
+    assert!(hits.iter().any(|s| s.reference == x_axis), "{hits:?}");
+    // Past a guide's reach the axis is the line there, before the grid.
+    let hits = snaps([-62.4, 5.0], Some(10.0), [-80.0, 40.0]);
+    assert_eq!(hits[0].kind, SnapKind::Segment);
+    assert_eq!(hits[0].reference, x_axis);
+    assert_eq!(hits[0].position, [-60.0, 0.0]);
+    assert_eq!(hits.last().unwrap().kind, SnapKind::Grid);
+}
+#[test]
 fn point_guides_snap_and_cross_each_other_and_edges() {
     let d = guided();
     let project = Projection::affine([1.0; 2], [0.0; 2]).unwrap();
