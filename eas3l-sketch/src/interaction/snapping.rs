@@ -11,6 +11,14 @@ use eas3l_sdf::field2::{
 use std::collections::HashMap;
 use std::f64::consts::TAU;
 
+/// The sketch's origin as a snap target: the `datum` a candidate at it refers to. Named in
+/// `exclude_ids`, it offers nothing.
+pub const SKETCH_ORIGIN: &str = "sketch_origin";
+/// The sketch's two axes as snap targets, the lines through its origin along the drawing X
+/// and Y: the `datum` a candidate on one refers to, with the subpart `x_axis` or `y_axis`.
+/// Named in `exclude_ids`, they offer nothing.
+pub const SKETCH_AXES: &str = "sketch_axes";
+
 pub fn line_interval(
     origin: [f64; 2],
     direction: [f64; 2],
@@ -205,7 +213,8 @@ impl IntersectionCurve<'_> {
     /// or on the support past the edge's ends.
     fn on_edge(&self, p: [f64; 2]) -> Result<bool> {
         Ok(match (self.reference.subpart.as_str(), &self.geometry) {
-            ("line_segment" | "arc_span" | "circle", _) => true,
+            // A sketch axis is a line all the way along.
+            ("line_segment" | "arc_span" | "circle" | "x_axis" | "y_axis", _) => true,
             ("support_line", SourceGeometry::Line(line)) => {
                 on_own_segment(line, p, self.tolerance) && shows(self.shown, p, self.tolerance)?
             }
@@ -452,6 +461,11 @@ pub fn query_snaps(
 ///
 /// Every point offers a guide along each drawing axis, as `point_guides` draws them, and
 /// their crossings with each other and with edges and guides are intersections.
+///
+/// The sketch's origin is a vertex and its two axes are lines, see `SKETCH_ORIGIN` and
+/// `SKETCH_AXES`: an axis offers the point along it, where it crosses an edge or a guide, and
+/// the foot of the perpendicular from the anchor. With the grid allowed, the point along an
+/// axis is the grid's nearest one on it.
 ///
 /// With an `anchor`, the point a drawing goes on from, each drawn edge also offers where a
 /// line from the anchor would meet it square, and each circle or arc where such a line would
@@ -887,6 +901,97 @@ pub fn query_drawn_snaps(
             }
         }
     }
+    // The sketch's own origin is a vertex, unless a point stands there already, which is
+    // then the target. Its axes are lines: endless ones, so a midpoint is all they lack.
+    let origin = [0.0, 0.0];
+    if !excluded.contains(SKETCH_ORIGIN)
+        && !document.points.iter().any(|p| {
+            !excluded_points.contains(p.id.as_str()) && distance(p.position, origin) <= tolerance
+        })
+    {
+        collect.add(
+            SnapKind::Point,
+            origin,
+            SelectionRef::new("datum", SKETCH_ORIGIN, ""),
+            None,
+            Some("origin"),
+            None,
+            None,
+            0,
+            None,
+        );
+    }
+    if !excluded.contains(SKETCH_AXES)
+        && [
+            SnapKind::Segment,
+            SnapKind::Intersection,
+            SnapKind::Perpendicular,
+        ]
+        .iter()
+        .any(|k| collect.allowed.contains(k))
+    {
+        // An axis reaches as far as the cursor and the guides do, and as far again.
+        let reach = 2.0
+            * [pointer_local, guide_domain.minimum, guide_domain.maximum]
+                .iter()
+                .map(|p| distance(*p, origin))
+                .fold(1.0, f64::max);
+        let step = settings
+            .grid_step
+            .filter(|_| collect.allowed.contains(&SnapKind::Grid));
+        for (axis, along) in [("x_axis", [1.0, 0.0]), ("y_axis", [0.0, 1.0])] {
+            let along = drawing_to_local(along, document.drawing_axis_angle);
+            let at = |t: f64| [along[0] * t, along[1] * t];
+            let reference = SelectionRef::new("datum", SKETCH_AXES, axis);
+            if collect.allowed.contains(&SnapKind::Segment) {
+                let nearest =
+                    closest_screen(|t| Ok(at((2.0 * t - 1.0) * reach)), project, pointer, false)?;
+                if let Some((p, d)) = nearest {
+                    // The axes are two of the grid's own lines: with the grid on, the cursor
+                    // goes to the grid's points along them, not anywhere between.
+                    let t = p[0] * along[0] + p[1] * along[1];
+                    let p = step.map_or(p, |step| at((t / step + 0.5).floor() * step));
+                    collect.add(
+                        SnapKind::Segment,
+                        p,
+                        reference.clone(),
+                        None,
+                        Some("point_on_axis"),
+                        None,
+                        None,
+                        0,
+                        Some(d),
+                    );
+                }
+            }
+            if need_intersections {
+                intersection_curves.push(IntersectionCurve {
+                    reference: reference.clone(),
+                    geometry: SourceGeometry::Line(numeric(Segment2::new(at(-reach), at(reach)))?),
+                    line_range: Some([0.0, 2.0 * reach]),
+                    shown: Shown::Whole,
+                    tolerance,
+                });
+            }
+            if let Some(anchor) = anchor {
+                // Where a line from the anchor meets the axis square, as on a drawn line.
+                let foot = at(anchor[0] * along[0] + anchor[1] * along[1]);
+                if distance(foot, anchor) > tolerance {
+                    collect.add(
+                        SnapKind::Perpendicular,
+                        foot,
+                        reference,
+                        None,
+                        Some("perpendicular"),
+                        None,
+                        Some(foot),
+                        0,
+                        None,
+                    );
+                }
+            }
+        }
+    }
     if collect.allowed.contains(&SnapKind::Guide) {
         // Every point's X and Y guides. Only those passing the cursor within a point's reach
         // can have a crossing in reach, so only those meet the other curves.
@@ -993,12 +1098,15 @@ pub fn query_drawn_snaps(
     Ok(ranked.into_iter().map(|(_, candidate)| candidate).collect())
 }
 
-/// The cursor's nearest target first; at one distance, by kind, then by identity.
+/// The cursor's nearest target first; at one distance, by kind, then what is drawn before
+/// the sketch's own origin and axes, then by identity.
 fn nearest_first(a: &SnapCandidate, b: &SnapCandidate) -> std::cmp::Ordering {
+    let datum = |snap: &SnapCandidate| snap.reference.kind == "datum";
     a.distance_px
         .total_cmp(&b.distance_px)
         .then(priority(a.kind).cmp(&priority(b.kind)))
         .then(a.kind.name().cmp(b.kind.name()))
+        .then(datum(a).cmp(&datum(b)))
         .then(a.key().cmp(&b.key()))
 }
 

@@ -1338,6 +1338,8 @@ impl Projection {
 /// `exclude_ids` leaves out points and sources, a source with its points; `stretched_ids`
 /// names sources a move reshapes, which offer nothing while their points stay targets.
 /// `face_profiles`, `CompiledProfile`s of closed shapes, offer the centres of their faces.
+/// The sketch's origin is a vertex and its axes are lines, with the reference kind `datum`:
+/// `SKETCH_ORIGIN` or `SKETCH_AXES` in `exclude_ids` leaves them out.
 #[pyfunction]
 #[pyo3(signature = (document, pointer_local, project, *, pointer_screen = None, settings = None, allowed_kinds = None, exclude_ids = None, stretched_ids = None, acquired = None, anchor = None, profile = None, face_profiles = None, domain = None))]
 #[allow(clippy::too_many_arguments)]
@@ -1966,6 +1968,9 @@ pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<DrawingPreview>()?;
     module.add_class::<Projection>()?;
     module.add_class::<DrawingSession>()?;
+    // The datums a snap on the sketch's own origin or axes refers to; `exclude_ids` takes them.
+    module.add("SKETCH_ORIGIN", native::SKETCH_ORIGIN)?;
+    module.add("SKETCH_AXES", native::SKETCH_AXES)?;
     module.add_function(wrap_pyfunction!(query_snaps, module)?)?;
     module.add_function(wrap_pyfunction!(query_hits, module)?)?;
     module.add_function(wrap_pyfunction!(query_box_points, module)?)?;

@@ -6,7 +6,7 @@ use eas3l_sketch::faces::{face_centers, face_contains, profile_faces, ProfileFac
 use eas3l_sketch::interaction::{
     query_drawn_snaps, query_selection_box, query_selection_hits, query_snaps, selectable_refs,
     visible_stretches, Projection, SelectionMode, SelectionRef, SnapCandidate, SnapKind,
-    SnapSettings,
+    SnapSettings, SKETCH_AXES, SKETCH_ORIGIN,
 };
 use std::collections::BTreeSet;
 use std::f64::consts::PI;
@@ -890,6 +890,11 @@ fn source_settings() -> SnapSettings {
     settings
 }
 
+/// The sketch's own origin and axes, left out where a test asks what the drawn sources offer.
+fn its_own() -> [String; 2] {
+    [SKETCH_ORIGIN.into(), SKETCH_AXES.into()]
+}
+
 fn drawn_snaps(model: &Model, local: [f64; 2], anchor: Option<[f64; 2]>) -> Vec<SnapCandidate> {
     let profile = compile_profile(model, None).ok();
     query_drawn_snaps(
@@ -901,7 +906,7 @@ fn drawn_snaps(model: &Model, local: [f64; 2], anchor: Option<[f64; 2]>) -> Vec<
         None,
         &source_settings(),
         None,
-        &[],
+        &its_own(),
         &[],
         None,
         anchor,
@@ -918,7 +923,7 @@ fn all_snaps(model: &Model, local: [f64; 2], anchor: Option<[f64; 2]>) -> Vec<Sn
         None,
         &source_settings(),
         None,
-        &[],
+        &its_own(),
         None,
         anchor,
     )
@@ -1408,7 +1413,7 @@ fn grid_snaps(
         None,
         &on_a_fine_grid(),
         None,
-        &[],
+        &its_own(),
         acquired,
         None,
     )
@@ -1764,7 +1769,7 @@ fn a_closed_shape_offers_its_centre_unless_a_point_is_there_or_a_move_reshapes_i
             None,
             &SnapSettings::default(),
             None,
-            &[],
+            &its_own(),
             stretched,
             None,
             None,

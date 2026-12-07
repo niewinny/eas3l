@@ -10,6 +10,8 @@ from eas3l_native.sketch import (
     DRAWING_KINDS,
     DRAWING_METHODS,
     POLYGON_SIDES,
+    SKETCH_AXES,
+    SKETCH_ORIGIN,
     ArcEntity,
     CircleEntity,
     DrawingIntent,
@@ -31,8 +33,16 @@ from eas3l_native.sketch import (
     cycle_candidate,
     query_box_points,
     query_hits,
-    query_snaps,
 )
+from eas3l_native.sketch import query_snaps as query_all_snaps
+
+
+def query_snaps(*args, exclude_ids=(), **options):
+    """What the drawn sources offer. These fixtures stand on the sketch's origin and along
+    its axes, which are targets too and have tests of their own (`SketchDatumTests`)."""
+    return query_all_snaps(
+        *args, exclude_ids=(*exclude_ids, SKETCH_ORIGIN, SKETCH_AXES), **options
+    )
 
 
 def document(points=(), entities=(), **kwargs):
@@ -326,6 +336,108 @@ class SnapQueryTests(unittest.TestCase):
         self.assertEqual(candidate.position, (1, 2))
         with self.assertRaises(AttributeError):
             candidate.position = (0, 0)
+
+
+class SketchDatumTests(unittest.TestCase):
+    """The sketch's origin is a vertex to the snaps and its X and Y axes are lines."""
+
+    def source(self):
+        # A slanted line that crosses the X axis at (50, 0) and the Y axis nowhere near.
+        return copy.replace(
+            document(
+                (Point("c", (30, -10)), Point("d", (110, 30))),
+                (LineEntity("slant", "c", "d"),),
+            ),
+            domain=RectDomain((-200, -200), (200, 200)),
+        )
+
+    def test_the_origin_is_first_and_names_no_point(self):
+        [first, *rest] = query_all_snaps(self.source(), (3, 2), identity)
+        self.assertEqual((first.kind, first.position), ("POINT", (0.0, 0.0)))
+        self.assertEqual(
+            (first.reference.kind, first.reference.id, first.reference.subpart),
+            ("datum", SKETCH_ORIGIN, ""),
+        )
+        self.assertEqual(first.relation, "origin")
+        self.assertIsNone(first.point_id)
+        self.assertFalse(first.shares_point)
+        # Both axes run under the same spot; they come after it.
+        self.assertEqual(
+            sorted(c.reference.subpart for c in rest if c.reference.id == SKETCH_AXES),
+            ["x_axis", "y_axis"],
+        )
+        without = query_all_snaps(
+            self.source(), (3, 2), identity, exclude_ids=(SKETCH_ORIGIN,)
+        )
+        self.assertTrue(all(c.reference.id != SKETCH_ORIGIN for c in without))
+        self.assertEqual(without[0].kind, "SEGMENT")
+
+    def test_a_drawn_point_at_the_origin_is_the_one_shared(self):
+        source = document((Point("p", (0, 0)),))
+        [first, *_rest] = query_all_snaps(source, (3, 2), identity)
+        self.assertEqual((first.point_id, first.reference.kind), ("p", "point"))
+        points = query_all_snaps(source, (3, 2), identity, allowed_kinds=("POINT",))
+        self.assertEqual([c.point_id for c in points], ["p"])
+        # Left out, as the point a move carries is, it leaves the origin to snap to.
+        [origin] = query_all_snaps(
+            source, (3, 2), identity, allowed_kinds=("POINT",), exclude_ids=("p",)
+        )
+        self.assertEqual(origin.reference.id, SKETCH_ORIGIN)
+
+    def test_an_axis_is_a_line_all_the_way_along(self):
+        source = self.source()
+        for cursor, axis, at in (
+            ((150.0, 3.0), "x_axis", (150.0, 0.0)),
+            ((-170.0, -4.0), "x_axis", (-170.0, 0.0)),
+            ((2.0, 120.0), "y_axis", (0.0, 120.0)),
+            # Past the sketch's own rectangle too: an axis has no end.
+            ((5.0, -900.0), "y_axis", (0.0, -900.0)),
+        ):
+            with self.subTest(cursor=cursor):
+                first = query_all_snaps(source, cursor, identity)[0]
+                self.assertEqual(
+                    (first.kind, first.reference.id, first.reference.subpart),
+                    ("SEGMENT", SKETCH_AXES, axis),
+                )
+                self.assertEqual(first.relation, "point_on_axis")
+                for actual, expected in zip(first.position, at):
+                    self.assertAlmostEqual(actual, expected, places=6)
+        self.assertEqual(query_all_snaps(source, (150.0, 9.0), identity), ())
+        edges_off = query_all_snaps(
+            source, (150.0, 3.0), identity, allowed_kinds=("POINT", "GRID")
+        )
+        self.assertTrue(all(c.reference.id != SKETCH_AXES for c in edges_off))
+
+    def test_a_drawn_edge_crosses_an_axis_as_it_crosses_another_edge(self):
+        first = query_all_snaps(self.source(), (51.0, 2.0), identity)[0]
+        self.assertEqual(first.kind, "INTERSECTION")
+        for actual, expected in zip(first.position, (50.0, 0.0)):
+            self.assertAlmostEqual(actual, expected, places=6)
+        self.assertEqual(
+            {first.reference.id, first.secondary_reference.id}, {"slant", SKETCH_AXES}
+        )
+
+    def test_from_a_point_an_axis_takes_the_foot_of_the_square_line(self):
+        first = query_all_snaps(
+            self.source(), (42.0, 3.0), identity, anchor=(40.0, 25.0)
+        )[0]
+        self.assertEqual((first.kind, first.reference.subpart), ("PERPENDICULAR", "x_axis"))
+        self.assertEqual(first.position, (40.0, 0.0))
+
+    def test_with_the_grid_an_axis_gives_the_grid_points_along_it(self):
+        first = query_all_snaps(
+            self.source(), (163.0, 3.0), identity, settings=settings(grid=10)
+        )[0]
+        self.assertEqual((first.kind, first.reference.id), ("SEGMENT", SKETCH_AXES))
+        self.assertEqual(first.position, (160.0, 0.0))
+
+    def test_the_axes_turn_with_the_drawing_axes(self):
+        source = copy.replace(self.source(), drawing_axis_angle=math.pi / 2)
+        # The drawing X now runs along the plane's Y.
+        first = query_all_snaps(source, (2.0, 120.0), identity)[0]
+        self.assertEqual(first.reference.subpart, "x_axis")
+        for actual, expected in zip(first.position, (0.0, 120.0)):
+            self.assertAlmostEqual(actual, expected, places=6)
 
 
 class SelectionTests(unittest.TestCase):
