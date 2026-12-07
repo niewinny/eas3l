@@ -271,27 +271,6 @@ fn golden_limits() {
     assert_eq!(MAX_BOOL_DEPTH, 32);
 }
 
-/// Schema version is the workspace package version (`CARGO_PKG_VERSION`),
-/// so this test mostly proves the `env!` macro resolved to a non-empty
-/// string. The actual bump-discipline check lives on the Python side
-/// (`SchemaParityWhenWheelLoadableTests::test_schema_version_handshake`)
-/// where `_EXPECTED_VERSION` is compared to the wheel's published
-/// string.
-#[test]
-fn schema_version_is_workspace_package_version() {
-    assert_eq!(SCHEMA_VERSION, env!("CARGO_PKG_VERSION"));
-    assert!(
-        !SCHEMA_VERSION.is_empty(),
-        "SCHEMA_VERSION must not be empty"
-    );
-    // Format check: workspace version should look like X.Y.Z (semver).
-    let dots = SCHEMA_VERSION.chars().filter(|c| *c == '.').count();
-    assert!(
-        dots >= 2,
-        "SCHEMA_VERSION ({SCHEMA_VERSION}) should be semver-shaped (X.Y.Z)",
-    );
-}
-
 /// Build-time hash format check. ``SCHEMA_BUILD_HASH`` is set by
 /// ``build.rs`` from a SHA-256 of the schema source files; this test
 /// asserts the emitted string is the right shape (64 lowercase hex

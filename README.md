@@ -11,8 +11,8 @@ Eas3l is a Rust signed distance field kernel. Python and Rust clients can build 
 sketches and constraints, evaluate distances and generate meshes. Its GPU field mathematics are also
 available to renderers. The project domain is [eas3l.com](https://eas3l.com).
 
-This repository is the whole kernel. It has its own Cargo workspace, lock file, toolchain file, tests
-and version. No crate here depends on a crate outside it, and neither its Rust nor its Python tests
+This repository is the whole kernel. It has its own Cargo workspace, lock file, toolchain file and
+tests. No crate here depends on a crate outside it, and neither its Rust nor its Python tests
 read a file outside it.
 
 ## What is here
@@ -25,7 +25,6 @@ read a file outside it.
 | `tests` | The Python tests of `eas3l` and `eas3l_native`, the frozen 2D oracles and the golden wire files |
 | [proofs](proofs/README.md) | Lean proofs of field bounds, safe march steps and hierarchy pruning |
 | `docs/api.md` | The guide to scripting shapes from Python; a test runs every example in it |
-| `bump_version.sh` | Sets the kernel version in Rust, Python and the wheel metadata |
 
 ## Crates
 
@@ -59,17 +58,21 @@ first compiled.
 | `eas3l.schema` | A lazy view of the schema tables |
 | `eas3l.examples`, `eas3l.modeling_examples` | Runnable checks of an installed wheel |
 
-## Version
+## No version
 
-Version 4.0.0 introduces the Eas3l package and crate names. Use `from eas3l import Box` in scripts,
-`import eas3l_native` for the compiled bindings, and `eas3l-kernel` as the Rust dependency.
-Scripts written for version 3 used `easelpy`, `easel_native` and `easel-kernel` respectively.
-The native sketch session is now `eas3l_native.sketch.Eas3lSession`.
+Eas3l has no version number and no releases. A program that builds on it names the commit it uses:
+a git submodule, as Chisel does, or `rev = "..."` on a Cargo git dependency. Cargo and the wheel
+metadata need a number in the field, so both hold a fixed `0.0.0` that nothing reads. A host that
+ships the wheel gives it the host's own version: Chisel's wheel file carries Chisel's number.
 
-`bump_version.sh X.Y.Z` updates the Cargo workspace version, Python version and wheel metadata.
-`eas3l_native.SCHEMA["VERSION"]` reports the kernel version and the public API checks it on first use.
+`eas3l_native.SCHEMA["BUILD_HASH"]` and `SCHEMA["WHEEL_STATE_HASH"]` identify the sources a wheel was
+built from.
 
-A host has its own version. Chisel's wheel file and add-on manifest carry Chisel's number, not this one.
+## Names
+
+Use `from eas3l import Box` in scripts, `import eas3l_native` for the compiled bindings, and
+`eas3l-kernel` as the Rust dependency. Older scripts used `easelpy`, `easel_native` and
+`easel-kernel` respectively. The native sketch session is `eas3l_native.sketch.Eas3lSession`.
 
 ## Build and test
 

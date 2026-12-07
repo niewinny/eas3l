@@ -16,17 +16,14 @@ members = [
 ]
 resolver = "2"
 
-# Single source of truth for the kernel's version.  Every member crate
-# inherits this via ``version.workspace = true``.  The schema crate
-# re-exports the string through ``SCHEMA_VERSION = env!("CARGO_PKG_VERSION")``,
-# so the kernel-only wheel and ``eas3l`` carry the same string
-# (``bump_version.sh`` in this folder sweeps them).
-#
-# major.minor.patch: major for a change that breaks the Rust or Python API or a
-# saved or wire format, minor for something added, patch for a fix. It is the
-# kernel's own number: a host that links these crates in (Chisel) has its own.
+# Eas3l carries no version and has no releases. A program that builds on it
+# names the commit it uses: a git submodule, as Chisel does, or ``rev`` on a
+# Cargo git dependency. Cargo gives every package a number all the same, so
+# this is a fixed 0.0.0 that every member crate inherits via
+# ``version.workspace = true``. It does not move, and nothing reads it as a
+# version.
 [workspace.package]
-version = "6.1.0"
+version = "0.0.0"
 edition = "2021"
 license = "MIT"
 

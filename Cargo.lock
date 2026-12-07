@@ -278,7 +278,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-compile"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "bytemuck",
  "eas3l-esdl",
@@ -294,14 +294,14 @@ dependencies = [
 
 [[package]]
 name = "eas3l-constraints"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "nalgebra",
 ]
 
 [[package]]
 name = "eas3l-esdl"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "eas3l-compile",
  "eas3l-model",
@@ -311,7 +311,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-kernel"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "blake2",
  "eas3l-compile",
@@ -329,7 +329,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-meshing"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "criterion",
  "eas3l-sdf",
@@ -341,7 +341,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-model"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "eas3l-schema",
  "serde",
@@ -349,7 +349,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-py"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "bytemuck",
  "eas3l-compile",
@@ -369,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-schema"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "bytemuck",
  "half",
@@ -377,7 +377,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-sdf"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "criterion",
  "eas3l-schema",
@@ -389,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-sketch"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "eas3l-constraints",
  "eas3l-model",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "eas3l-wgsl"
-version = "6.1.0"
+version = "0.0.0"
 dependencies = [
  "bytemuck",
  "eas3l-compile",

@@ -6,32 +6,18 @@
 //! against, and does it speak the same ESDL bytes?". Python reads them
 //! through `eas3l_native.SCHEMA`:
 //!
-//! * `SCHEMA["VERSION"]` — [`SCHEMA_VERSION`], the release version;
 //! * `SCHEMA["BUILD_HASH"]` — [`SCHEMA_BUILD_HASH`], the schema-source
 //!   fingerprint;
 //! * `SCHEMA["WHEEL_STATE_HASH"]` — `WHEEL_STATE_HASH`, the
 //!   whole-workspace source fingerprint, enabled by `native-provenance`;
 //! * `SCHEMA["FORMATS"]["ESDL_VERSION"]` — [`ESDL_FORMAT_VERSION`], the
 //!   SceneIR/SceneDelta byte-layout version ([`PY_EXPORTED_FORMATS`]).
-
-/// The kernel's version — the version of the Eas3l crates that published
-/// this schema. Resolved at compile time from `CARGO_PKG_VERSION`, which
-/// inherits from `workspace.package.version` in the kernel's `Cargo.toml`.
-/// The kernel-only wheel and `eas3l` carry the same number;
-/// `bump_version.sh` in the kernel's folder sweeps the four places.
-///
-/// It is major.minor.patch: major for a change that breaks the Rust or
-/// Python API or a saved or wire format, minor for something added, patch
-/// for a fix.
-///
-/// A host that links these crates into its own wheel has its own version,
-/// which this one does not follow: Chisel's wheel file, its add-on manifest
-/// and its `_version.py` carry Chisel's. What ties a host to the exact
-/// kernel it was built with is not this number but the two hashes below
-/// ([`SCHEMA_BUILD_HASH`] and `WHEEL_STATE_HASH`), which fold it in: a stale
-/// extracted wheel fails the host's load check with a message naming its
-/// import path, instead of silently running old native code.
-pub const SCHEMA_VERSION: &str = env!("CARGO_PKG_VERSION");
+//!
+//! There is no version number among them. Eas3l carries none: a host names
+//! the commit it builds from, and what ties it to the exact kernel inside a
+//! wheel is the two hashes ([`SCHEMA_BUILD_HASH`] and `WHEEL_STATE_HASH`). A
+//! stale extracted wheel fails the host's load check with a message naming
+//! its import path, instead of silently running old native code.
 
 /// SHA-256 of every ``.rs`` file under ``schema/src/`` plus
 /// the crate's ``Cargo.toml``, computed by ``build.rs`` at compile
@@ -67,9 +53,9 @@ pub const WHEEL_STATE_HASH: &str = env!("ARMESHER_WHEEL_STATE_HASH");
 
 /// ESDL wire-layout version — header word 1 of every `'ESDL'` SceneIR /
 /// SceneDelta envelope (`eas3l_esdl` encodes it and rejects any other
-/// value with `DecodeError::BadVersion`). Bumped independently of
-/// [`SCHEMA_VERSION`] whenever the byte layout changes (a new field, a
-/// reordered field, a stride change). The Python packer hand-mirrors the
+/// value with `DecodeError::BadVersion`). Bumped whenever the byte layout
+/// changes (a new field, a reordered field, a stride change). The Python
+/// packer hand-mirrors the
 /// layout and carries its own copy (`engine/scene_delta.py::ESDL_FORMAT_VERSION`);
 /// `engine/_schema.py` cross-checks that copy against
 /// `eas3l_native.SCHEMA["FORMATS"]["ESDL_VERSION"]` at addon load, so a

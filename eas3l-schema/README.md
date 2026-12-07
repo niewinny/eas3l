@@ -13,7 +13,7 @@ them, Python reads them from `eas3l_native.SCHEMA`, and WGSL gets them from `wgs
 | `modifiers` | Modifier kind IDs |
 | `booleans` | `BooleanOp` |
 | `limits` | `MAX_PRIMITIVES`, `MAX_CHAINS` and the rest; `PY_EXPORTED_LIMITS` |
-| `formats` | `SCHEMA_VERSION`, `ESDL_FORMAT_VERSION`, the source hashes |
+| `formats` | `ESDL_FORMAT_VERSION`, the source hashes |
 | `grid_f16` | The mesh-grid pool's f16 storage rule, shared by the CPU bake and the GPU pool |
 | `tape` | `InstructionEntry`, the register-VM tape instruction |
 
@@ -47,14 +47,15 @@ Never renumber. Only append.
 
 ## Versions and hashes
 
-`SCHEMA_VERSION` is the workspace version; `scripts/bump_version.sh` moves every site that pins it.
+The kernel carries no version number. `SCHEMA_BUILD_HASH` and `WHEEL_STATE_HASH` tie a wheel to the
+sources it was built from.
 
 `ESDL_FORMAT_VERSION` identifies the geometry and edit format. The `eas3l-esdl` codec accepts only this
 version and refuses other identities before reading a section. Chisel's Python packer mirrors the payload layout. A
 layout change needs a coordinated version, codec, packer and contract update; it must never reinterpret an
 existing identity.
 
-`SCHEMA_BUILD_HASH` covers this crate's sources, its manifest and the version, and reads nothing else. The
+`SCHEMA_BUILD_HASH` covers this crate's sources, its manifest and Cargo's fixed package number, and reads nothing else. The
 `native-provenance` feature adds `WHEEL_STATE_HASH`, which fingerprints the whole workspace. Native bindings
 always enable it, CPU wheels included. Without the feature, a wheel-hash request exits 2 with empty stdout:
 

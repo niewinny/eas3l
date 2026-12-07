@@ -11,8 +11,6 @@ load the compiled kernel from the same wheel the first time they need it.
 
 # ruff: noqa: F403, F405
 
-from ._version import VERSION as __version__  # noqa: F401
-
 __all__ = (
     "Shape",
     "Box",

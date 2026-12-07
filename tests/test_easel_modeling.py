@@ -7,7 +7,6 @@ import unittest
 from unittest import mock
 
 from eas3l import modeling
-from eas3l._version import VERSION
 from eas3l.native import NativeBuildMismatch
 
 from ._support import easelpy_env
@@ -108,7 +107,7 @@ print('EASEL_MODELING_LAZY_IMPORT: PASS')
     def test_compilation_refuses_stale_native_capabilities_without_fallback(self):
         backend = types.ModuleType("eas3l_native")
         backend.__file__ = "capability-fixture-only"
-        backend.SCHEMA = {"VERSION": VERSION, "FORMATS": {"ESDL_VERSION": 21}}
+        backend.SCHEMA = {"FORMATS": {"ESDL_VERSION": 21}}
         with mock.patch.dict(sys.modules, {"eas3l_native": backend}):
             for capability in (False, True):
                 backend.HAS_NATIVE_MODELING = capability

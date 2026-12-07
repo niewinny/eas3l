@@ -58,15 +58,15 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("PASS", result.stdout)
 
-    def test_import_easel_loads_only_its_version(self):
+    def test_import_eas3l_loads_no_other_module(self):
         self.assertPasses(
             """
 import sys
 before = set(sys.modules)
 import eas3l
 loaded = set(sys.modules) - before
-assert loaded == {'eas3l', 'eas3l._version'}, loaded
-assert eas3l.__version__
+assert loaded == {'eas3l'}, loaded
+assert not hasattr(eas3l, '__version__')
 """
         )
 
@@ -131,7 +131,6 @@ assert 'eas3l_native' not in sys.modules and 'numpy' not in sys.modules
         self.assertFalse(hasattr(eas3l, "NotAShape"))
         with self.assertRaises(ImportError):
             exec("from eas3l import NotAShape")
-        self.assertEqual(eas3l.__version__, eas3l._version.VERSION)
 
 
 def nodes(shape):

@@ -10,8 +10,6 @@ built with that optional capability.
 
 from importlib import import_module
 
-from ._version import VERSION
-
 __all__ = (
     "SDFEvaluator",
     "FieldUnion",
@@ -52,18 +50,11 @@ __all__ = (
 
 
 class NativeBuildMismatch(ImportError):
-    """The Python API and the loaded native kernel have different versions."""
+    """The loaded native kernel lacks a capability this Python API was written for."""
 
 
 def _backend():
-    module = import_module("eas3l_native")
-    schema = module.SCHEMA
-    if schema.get("VERSION") != VERSION:
-        raise NativeBuildMismatch(
-            f"Eas3l expects kernel version {VERSION}. "
-            f"Loaded {schema.get('VERSION')!r} from {module.__file__}"
-        )
-    return module
+    return import_module("eas3l_native")
 
 
 def __getattr__(name):

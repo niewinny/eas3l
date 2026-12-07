@@ -4,7 +4,9 @@ build-backend = "maturin"
 
 [project]
 name = "eas3l"
-version = "6.1.0"
+# Eas3l carries no version: a wheel's metadata needs a number, and this one
+# stays 0.0.0. A host that ships the wheel gives it the host's own version.
+version = "0.0.0"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 description = "Eas3l signed distance field modeling, evaluation and meshing"
