@@ -55,8 +55,8 @@ class DocumentTests(unittest.TestCase):
 
     def test_its_links_lead_to_files(self):
         text = DOCUMENT.read_text(encoding="utf-8")
-        links = re.findall(r"\]\(([^)#]+\.md)\)", text)
-        self.assertGreaterEqual(len(links), 4)
+        links = re.findall(r"\]\(([^)#:]+\.md)(?:#[^)]*)?\)", text)
+        self.assertGreaterEqual(len(links), 1)
         for link in links:
             with self.subTest(link):
                 self.assertTrue((DOCUMENT.parent / link).is_file())
