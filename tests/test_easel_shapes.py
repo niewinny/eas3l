@@ -118,6 +118,36 @@ assert 'eas3l_native' not in sys.modules and 'numpy' not in sys.modules
 """
         )
 
+    def test_importing_sketches_loads_no_kernel(self):
+        self.assertPasses(
+            """
+import sys
+import eas3l.sketch
+from eas3l import sketch
+assert sketch is eas3l.sketch
+# What import machinery and tools probe a module for.
+for name in ('__path__', '__wrapped__', '_private'):
+    assert not hasattr(sketch, name), name
+assert 'eas3l_native' not in sys.modules and 'numpy' not in sys.modules
+assert 'eas3l.shapes' not in sys.modules and 'eas3l.modeling' not in sys.modules
+"""
+        )
+
+    def test_sketches_refuse_a_kernel_without_the_sketch_api(self):
+        from eas3l import sketch
+        from eas3l.native import NativeBuildMismatch
+
+        for kernel in (
+            mock.Mock(spec=[]),
+            mock.Mock(spec=["HAS_NATIVE_SKETCH"], HAS_NATIVE_SKETCH=True),
+            mock.Mock(HAS_NATIVE_SKETCH=True, SKETCH_API_VERSION=2),
+        ):
+            with self.subTest(kernel=kernel):
+                with mock.patch.object(sketch, "import_module", return_value=kernel):
+                    self.assertRaises(
+                        NativeBuildMismatch, getattr, sketch, "create_sketch"
+                    )
+
     def test_the_package_names_the_front_door_and_nothing_else_changes(self):
         self.assertEqual(eas3l.__all__, shapes.__all__)
         namespace = {}

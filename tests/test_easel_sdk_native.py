@@ -19,6 +19,52 @@ class StandaloneNativeSDKTests(unittest.TestCase):
         self.assertIsInstance(sketch.document, SketchDocument)
         self.assertEqual(DrawingSession("LINE", sketch.document).stage, "FIRST_POINT")
 
+    def test_sketches_are_importable_from_the_modeling_package(self):
+        from eas3l import sketch
+
+        canonical = importlib.import_module("eas3l_native.sketch")
+        self.assertEqual(sketch.__all__, canonical.__all__)
+        self.assertEqual(dir(sketch), sorted(canonical.__all__))
+        namespace = {}
+        exec("from eas3l.sketch import *", namespace)
+        namespace.pop("__builtins__")
+        self.assertEqual(set(namespace), set(canonical.__all__))
+        for name in canonical.__all__:
+            with self.subTest(name=name):
+                self.assertIs(getattr(sketch, name), getattr(canonical, name))
+        self.assertIs(native.sketch, canonical)
+        self.assertRaisesRegex(
+            AttributeError,
+            "'eas3l.sketch' has no attribute",
+            getattr,
+            sketch,
+            "NotASketchName",
+        )
+        with self.assertRaises(ImportError):
+            exec("from eas3l.sketch import NotASketchName")
+
+    def test_a_sketch_becomes_a_solid(self):
+        from eas3l.modeling import source
+        from eas3l.sketch import apply_drawing, compile_profile
+
+        sketch = create_sketch("front")
+        plate = DrawingSession("RECTANGLE", sketch.document)
+        plate.confirm((0, 0))
+        sketch = apply_drawing(sketch, plate.confirm((40, 30)), "plate")
+        hole = DrawingSession("CIRCLE", sketch.document)
+        hole.confirm((20, 15))
+        sketch = apply_drawing(
+            sketch, hole.confirm((25, 15)), "hole", boolean="DIFFERENCE"
+        )
+        profile = compile_profile(sketch)
+        self.assertEqual(profile.evaluate((5, 5)), -5.0)
+        self.assertEqual(profile.evaluate((20, 15)), 5.0)
+        solid = source(profile.source_spec(6, units_to_model=1.0))
+        self.assertAlmostEqual(solid.evaluate((5, 5, 3)), -3.0, places=5)
+        self.assertAlmostEqual(solid.evaluate((20, 15, 3)), 5.0, places=5)
+        again = SketchModel.from_json(sketch.to_json())
+        self.assertEqual(compile_profile(again).evaluate((5, 5)), -5.0)
+
     def test_esdl_is_the_only_scene_protocol(self):
         self.assertEqual(native.SCHEMA["FORMATS"]["ESDL_VERSION"], 21)
         self.assertNotIn("CSDL_VERSION", native.SCHEMA["FORMATS"])
