@@ -61,6 +61,18 @@ class DocumentTests(unittest.TestCase):
             with self.subTest(link):
                 self.assertTrue((DOCUMENT.parent / link).is_file())
 
+    def test_its_section_links_lead_to_headings(self):
+        text = DOCUMENT.read_text(encoding="utf-8")
+        headings = {
+            re.sub(r"[^a-z0-9 -]", "", heading.lower()).replace(" ", "-")
+            for heading in re.findall(r"^#+ (.+)$", text, re.M)
+        }
+        links = re.findall(r"\]\(#([^)]+)\)", text)
+        self.assertGreaterEqual(len(links), 1)
+        for link in links:
+            with self.subTest(link):
+                self.assertIn(link, headings)
+
 
 if __name__ == "__main__":
     unittest.main()

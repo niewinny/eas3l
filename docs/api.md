@@ -24,9 +24,7 @@ method returns a new shape, and `plate -= hole` rebinds the name. Importing Eas3
 shapes loads no native code. The wheel loads when a shape is first compiled, and the kernel
 checks the shape then.
 
-Editable 2D sketches use `eas3l_native.sketch` directly; eas3l has no second 2D layer. Its
-ordered-authoring API adds `apply_drawing(..., linear=True)`, stable tape queries and transactional
-reordering and face groups.
+A shape can also start as a 2D drawing: [Sketches](#sketches) are in `eas3l.sketch`.
 
 ## Shapes
 
@@ -210,6 +208,69 @@ mesh = part.compile().mesh(resolution=32)
 mesh.write("coarse.obj")
 ```
 
+## Sketches
+
+A sketch is an editable 2D drawing on a plane: points, lines, arcs and circles, the constraints
+between them, and the operations that join the drawn regions into one outline. It compiles to a 2D
+field, and that field extrudes or revolves into a shape like any other.
+
+```python
+from eas3l import *
+from eas3l.modeling import source
+from eas3l.sketch import DrawingSession, apply_drawing, compile_profile, create_sketch
+
+sketch = create_sketch("front")
+
+plate = DrawingSession("RECTANGLE", sketch.document)
+plate.confirm((0, 0))
+sketch = apply_drawing(sketch, plate.confirm((40, 30)), "plate")
+
+hole = DrawingSession("CIRCLE", sketch.document)
+hole.confirm((20, 15))
+sketch = apply_drawing(sketch, hole.confirm((25, 15)), "hole", boolean="DIFFERENCE")
+
+# The 2D field: inside the plate, then inside the hole.
+profile = compile_profile(sketch)
+print(profile.evaluate((5, 5)))  # -5.0
+print(profile.evaluate((20, 15)))  # 5.0
+
+# The outline as a solid 6 thick, with a dent cut by a shape from the front door.
+solid = source(profile.source_spec(6, units_to_model=1.0))
+part = solid - Pos(5, 5, 6) * Sphere(4)
+print(part.evaluate((5, 5, 5)))  # 3.0
+part.export("plate.stl")
+```
+
+- **Drawing.** A `DrawingSession` takes one input at a time, as a drawing tool takes clicks:
+  `confirm` places a point and returns the finished drawing after the last one. `DRAWING_KINDS`
+  names the tools (`LINE`, `RECTANGLE`, `CIRCLE`, `ARC`, `POLYGON`) and `DRAWING_METHODS` the ways
+  each one reads its points.
+- **Models are values.** `apply_drawing` and every other command return a new `SketchModel` and
+  leave the given one as it was. The third argument is the prefix of the new records' ids
+  (`plate:p0`, `hole:circle`). `boolean` says how the drawing joins what the sketch already
+  holds: `"UNION"` unless given, or `"DIFFERENCE"`, `"INTERSECTION"` and their `SMOOTH_` forms.
+- **Constraints.** `add_constraint`, `remove_constraint` and `solve_constraints` work on
+  `Constraint` records, one of `CONSTRAINT_KINDS` each. A `SolveReport` says whether the sketch is
+  fully constrained, underconstrained or in conflict, and which records are involved.
+- **The field.** `compile_profile(model)` is the sketch's 2D field: `evaluate` and `values` read
+  it, `bounds` gives its extent, and `guarantee` says whether a value is an exact distance, a bound
+  on it or only a sign.
+- **Solids.** `profile.source_spec(depth, units_to_model=...)` describes the outline extruded from
+  the sketch plane, and `profile.revolved_source_spec(...)` the outline turned about an axis.
+  `eas3l.modeling.source()` makes either a shape, which combines with every other shape. Sketch
+  coordinates and `depth` are in sketch units; `units_to_model` is the size of one of them in the
+  model's units.
+- **Saving.** `model.to_json()` writes a sketch as text and `SketchModel.from_json()` reads it
+  back.
+- **Editing sessions.** `Eas3lSession` holds a `Workspace` of sketches with previews, commit,
+  undo and redo. `query_snaps`, `query_hits` and the selection queries answer what lies under a
+  pointer, for a program that draws the sketch on screen.
+- **Ordered drawings.** `apply_drawing(..., linear=True)` keeps the drawings as an ordered list,
+  the sketch's tape, which `tape_entries(model)` reads.
+
+A refused command raises `CommandError`, a model that cannot be built `ModelError`; each carries a
+`.code` naming the reason.
+
 ## Limits
 
 - The kernel refuses what it cannot build with a `ValueError` whose `.code` names the reason,
@@ -233,5 +294,9 @@ mesh.write("coarse.obj")
 - `eas3l.modeling`: the same shapes in lower case with named parameters,
   `primitive()` and `source()` for every native parameter, and versioned descriptions.
 - `eas3l.sources`: tubes, lathes, springs, screws, profiles and grid assets.
+- `eas3l.sketch`: editable 2D sketches, as [Sketches](#sketches) describes.
 - `eas3l.native`: the evaluators and meshers themselves.
-- 2D sketches are native classes, in `eas3l_native.sketch`: eas3l has no 2D layer.
+
+The compiled kernel is one module, `eas3l_native`, and the modules above load it when they first
+need it. `eas3l.native` and `eas3l.sketch` add no classes of their own: each name in them is the
+compiled module's, so `eas3l.sketch.SketchModel` is `eas3l_native.sketch.SketchModel`.

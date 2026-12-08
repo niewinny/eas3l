@@ -13,9 +13,9 @@ geometry, compilation, rendering, Python or Blender.
 `eas3l-sketch` is the one client today. It keeps the entity and equation mapping,
 forward-AD jet, relation kinds, tolerance scaling, branch and domain guards, units,
 saved-data validation, report schema and document reconstruction. The saved
-constraint records stay in `eas3l-model`, which has no solver dependency. The
-`eas3l_native.sketch.Constraint` is the sketch's constraint record in Python and
-does not expose this crate.
+constraint records stay in `eas3l-model`, which has no solver dependency. In
+Python, `eas3l.sketch.Constraint` is the sketch's constraint record and does not
+expose this crate.
 
 ## Use
 

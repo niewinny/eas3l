@@ -54,7 +54,8 @@ first compiled.
 | `eas3l`, `eas3l.shapes` | The front door: `Box`, `Cylinder`, `Pos`, `GridLocations` and the rest |
 | `eas3l.modeling` | `Shape` instructions, `primitive()`, `source()`, `CompiledShape`, `Mesh` |
 | `eas3l.sources` | Tubes, lathes, springs, screws, profiles and grid assets |
-| `eas3l.native` | A lazy CPU view of `eas3l_native`: evaluators, meshers and sketch handles |
+| `eas3l.sketch` | Editable 2D sketches: drawing, constraints, the compiled 2D field and the solid made from it |
+| `eas3l.native` | A lazy CPU view of `eas3l_native`: evaluators and meshers |
 | `eas3l.schema` | A lazy view of the schema tables |
 | `eas3l.examples`, `eas3l.modeling_examples` | Runnable checks of an installed wheel |
 
@@ -70,9 +71,12 @@ built from.
 
 ## Names
 
-Use `from eas3l import Box` in scripts, `import eas3l_native` for the compiled bindings, and
-`eas3l-kernel` as the Rust dependency. Older scripts used `easelpy`, `easel_native` and
-`easel-kernel` respectively. The native sketch session is `eas3l_native.sketch.Eas3lSession`.
+Use `from eas3l import Box` in scripts and `from eas3l.sketch import create_sketch` for sketches.
+`eas3l_native` is the compiled module both load, and `eas3l-kernel` is the Rust dependency. Older
+scripts used `easelpy`, `easel_native` and `easel-kernel` respectively.
+
+Every name of `eas3l.sketch` is the compiled module's own, so `eas3l.sketch.SketchModel` and
+`eas3l_native.sketch.SketchModel` are one class.
 
 ## Build and test
 
